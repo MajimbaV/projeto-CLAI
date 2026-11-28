@@ -4,6 +4,7 @@ import EditImg from "../../../assets/Edit.png";
 import PlanoAcaoView from "../planoacao/PlanoAcaoView";
 import EstudoCasoView from "../estudodecaso/EstudoCasoView";
 import PeiView from "../pei/PeiView";
+import PeaView from "../pea/PeaView";
 import RaiView from "../rai/RaiView";
 import { getPeas } from "../../../services/PeaServiceMock";
 import { getRais } from "../../../services/RaiServiceMock";
@@ -543,310 +544,259 @@ function AlunoPlanejamento({
                   <div className="planejamento-pei-detalhes">
                     <PeiView dados={pei} onEdit={onEditarPei} />
 
-                    <div className="planejamento-lista-header">
-                      <div>
-                        <h2>Planos de Ensino e Aprendizagem</h2>
-                        <p>
-                          Consulte os PEAs vinculados a este Plano de Ensino
-                          Individualizado.
-                        </p>
+                    <div className="planejamento-pea-container">
+                      <div className="planejamento-lista-header">
+                        <div>
+                          <h2>Planos de Ensino e Aprendizagem</h2>
+                          <p>
+                            Consulte os PEAs vinculados a este Plano de Ensino
+                            Individualizado.
+                          </p>
+                        </div>
+
+                        <span className="planejamento-contador">
+                          {listaPeas.length}{" "}
+                          {listaPeas.length === 1 ? "registro" : "registros"}
+                        </span>
                       </div>
 
-                      <span className="planejamento-contador">
-                        {listaPeas.length}{" "}
-                        {listaPeas.length === 1 ? "registro" : "registros"}
-                      </span>
-                    </div>
+                      {listaPeas.length === 0 ? (
+                        <p className="planejamento-mensagem">
+                          Nenhum Plano de Ensino e Aprendizagem cadastrado para
+                          este PEI.
+                        </p>
+                      ) : (
+                        <div className="planejamento-lista-peas">
+                          {listaPeas.map((pea, peaIndex) => {
+                            const identificadorPea = pea?.id ?? pea?._id;
 
-                    {listaPeas.length === 0 ? (
-                      <p className="planejamento-mensagem">
-                        Nenhum Plano de Ensino e Aprendizagem cadastrado para
-                        este PEI.
-                      </p>
-                    ) : (
-                      <div className="planejamento-lista-peas">
-                        {listaPeas.map((pea, peaIndex) => {
-                          const identificadorPea = pea?.id ?? pea?._id;
+                            const idPea =
+                              identificadorPea ?? `${idPei}-pea-${peaIndex}`;
 
-                          const idPea =
-                            identificadorPea ?? `${idPei}-pea-${peaIndex}`;
+                            const tituloPea =
+                              pea.componenteCurricular ||
+                              `Plano de Ensino e Aprendizagem #${peaIndex + 1}`;
 
-                          const tituloPea =
-                            pea.componenteCurricular ||
-                            `Plano de Ensino e Aprendizagem #${peaIndex + 1}`;
+                            const peaExpandido = peasExpandidos.includes(idPea);
 
-                          const peaExpandido = peasExpandidos.includes(idPea);
+                            const painelPeaId = `pea-${idPea}`;
 
-                          const painelPeaId = `pea-${idPea}`;
+                            // Busca somente os RAIs associados ao PEA atual.
+                            const listaRais =
+                              identificadorPea != null
+                                ? (getRais({
+                                    page: 0,
+                                    size: 100,
+                                    filters: { peaId: identificadorPea },
+                                  })?.content ?? [])
+                                : [];
 
-                          // Busca somente os RAIs associados ao PEA atual.
-                          const listaRais =
-                            identificadorPea != null
-                              ? (getRais({
-                                  page: 0,
-                                  size: 100,
-                                  filters: { peaId: identificadorPea },
-                                })?.content ?? [])
-                              : [];
-
-                          return (
-                            <article
-                              className="planejamento-pea-item"
-                              key={idPea}
-                            >
-                              <div className="planejamento-pea-cabecalho">
-                                <button
-                                  type="button"
-                                  className="planejamento-pea-toggle"
-                                  onClick={() => alternarPea(idPea)}
-                                  aria-expanded={peaExpandido}
-                                  aria-controls={painelPeaId}
-                                >
-                                  <span
-                                    className="planejamento-pea-icone"
-                                    aria-hidden="true"
-                                  >
-                                    PEA
-                                  </span>
-
-                                  <span className="planejamento-pea-resumo">
-                                    <strong>{tituloPea}</strong>
-
-                                    <span>
-                                      Período: {exibir(pea.semestreAno)}
-                                      {" · "}
-                                      Docente: {exibir(pea.docente)}
-                                    </span>
-                                  </span>
-
-                                  <span
-                                    className={`planejamento-pea-seta ${
-                                      peaExpandido ? "expandido" : ""
-                                    }`}
-                                    aria-hidden="true"
-                                  >
-                                    ⌄
-                                  </span>
-                                </button>
-                              </div>
-
-                              <div
-                                className="planejamento-pea-conteudo"
-                                id={painelPeaId}
-                                hidden={!peaExpandido}
+                            return (
+                              <article
+                                className="planejamento-pea-item"
+                                key={idPea}
                               >
-                                {peaExpandido && (
-                                  <>
-                                    <div className="planejamento-pea-dados">
-                                      <div className="planejamento-pea-campo">
-                                        <span>Componente curricular</span>
-                                        <p>
-                                          {exibir(pea.componenteCurricular)}
-                                        </p>
-                                      </div>
+                                <div className="planejamento-pea-cabecalho">
+                                  <button
+                                    type="button"
+                                    className="planejamento-pea-toggle"
+                                    onClick={() => alternarPea(idPea)}
+                                    aria-expanded={peaExpandido}
+                                    aria-controls={painelPeaId}
+                                  >
+                                    <span
+                                      className="planejamento-pea-icone"
+                                      aria-hidden="true"
+                                    >
+                                      PEA
+                                    </span>
 
-                                      <div className="planejamento-pea-campo">
-                                        <span>Período letivo</span>
-                                        <p>{exibir(pea.semestreAno)}</p>
-                                      </div>
+                                    <span className="planejamento-pea-resumo">
+                                      <strong>{tituloPea}</strong>
 
-                                      <div className="planejamento-pea-campo">
-                                        <span>Docente</span>
-                                        <p>{exibir(pea.docente)}</p>
-                                      </div>
-                                    </div>
+                                      <span>
+                                        Período: {exibir(pea.semestreAno)}
+                                        {" · "}
+                                        Docente: {exibir(pea.docente)}
+                                      </span>
+                                    </span>
 
-                                    <div className="planejamento-pea-detalhes">
-                                      <div className="planejamento-pea-campo">
-                                        <span>Objetivo geral</span>
-                                        <p>{exibir(pea.objetivoGeral)}</p>
-                                      </div>
+                                    <span
+                                      className={`planejamento-pea-seta ${
+                                        peaExpandido ? "expandido" : ""
+                                      }`}
+                                      aria-hidden="true"
+                                    >
+                                      ⌄
+                                    </span>
+                                  </button>
+                                </div>
 
-                                      <div className="planejamento-pea-campo">
-                                        <span>Objetivos específicos</span>
-                                        <p>
-                                          {exibir(pea.objetivosEspecificos)}
-                                        </p>
-                                      </div>
+                                <div
+                                  className="planejamento-pea-conteudo"
+                                  id={painelPeaId}
+                                  hidden={!peaExpandido}
+                                >
+                                  {peaExpandido && (
+                                    <>
+                                      <PeaView dados={pea} />
 
-                                      <div className="planejamento-pea-campo">
-                                        <span>Conteúdos programáticos</span>
-                                        <p>
-                                          {exibir(pea.conteudosProgramaticos)}
-                                        </p>
-                                      </div>
+                                      <div className="planejamento-rai-container">
+                                        <div className="planejamento-lista-header">
+                                          <div>
+                                            <h2>
+                                              Relatórios de Acompanhamento
+                                              Individualizado
+                                            </h2>
+                                            <p>
+                                              Consulte os RAIs associados a este
+                                              PEA.
+                                            </p>
+                                          </div>
 
-                                      <div className="planejamento-pea-campo">
-                                        <span>Metodologia</span>
-                                        <p>{exibir(pea.metodologia)}</p>
-                                      </div>
+                                          <span className="planejamento-contador">
+                                            {listaRais.length}{" "}
+                                            {listaRais.length === 1
+                                              ? "registro"
+                                              : "registros"}
+                                          </span>
+                                        </div>
 
-                                      <div className="planejamento-pea-campo">
-                                        <span>Avaliação</span>
-                                        <p>{exibir(pea.avaliacao)}</p>
-                                      </div>
-
-                                      <div className="planejamento-pea-campo">
-                                        <span>Bibliografia básica</span>
-                                        <p>{exibir(pea.bibliografiaBasica)}</p>
-                                      </div>
-
-                                      <div className="planejamento-pea-campo">
-                                        <span>Bibliografia complementar</span>
-                                        <p>
-                                          {exibir(pea.bibliografiaComplementar)}
-                                        </p>
-                                      </div>
-                                    </div>
-
-                                    <div className="planejamento-rai-container">
-                                      <div className="planejamento-lista-header">
-                                        <div>
-                                          <h2>
-                                            Relatórios de Acompanhamento
-                                            Individualizado
-                                          </h2>
-                                          <p>
-                                            Consulte os RAIs associados a este
+                                        {listaRais.length === 0 ? (
+                                          <p className="planejamento-mensagem">
+                                            Nenhum Relatório de Acompanhamento
+                                            Individualizado cadastrado para este
                                             PEA.
                                           </p>
-                                        </div>
+                                        ) : (
+                                          <div className="planejamento-lista-rais">
+                                            {listaRais.map((rai, raiIndex) => {
+                                              const identificadorRai =
+                                                rai?.id ?? rai?._id;
 
-                                        <span className="planejamento-contador">
-                                          {listaRais.length}{" "}
-                                          {listaRais.length === 1
-                                            ? "registro"
-                                            : "registros"}
-                                        </span>
-                                      </div>
+                                              const idRai =
+                                                identificadorRai ??
+                                                `${idPea}-rai-${raiIndex}`;
 
-                                      {listaRais.length === 0 ? (
-                                        <p className="planejamento-mensagem">
-                                          Nenhum Relatório de Acompanhamento
-                                          Individualizado cadastrado para este
-                                          PEA.
-                                        </p>
-                                      ) : (
-                                        <div className="planejamento-lista-rais">
-                                          {listaRais.map((rai, raiIndex) => {
-                                            const identificadorRai =
-                                              rai?.id ?? rai?._id;
+                                              const raiExpandido =
+                                                raisExpandidos.includes(idRai);
 
-                                            const idRai =
-                                              identificadorRai ??
-                                              `${idPea}-rai-${raiIndex}`;
+                                              const painelRaiId = `rai-${idRai}`;
 
-                                            const raiExpandido =
-                                              raisExpandidos.includes(idRai);
-
-                                            const painelRaiId = `rai-${idRai}`;
-
-                                            return (
-                                              <article
-                                                className="planejamento-rai-item"
-                                                key={idRai}
-                                              >
-                                                <div className="planejamento-rai-cabecalho">
-                                                  <button
-                                                    type="button"
-                                                    className="planejamento-rai-toggle"
-                                                    onClick={() =>
-                                                      alternarRai(idRai)
-                                                    }
-                                                    aria-expanded={raiExpandido}
-                                                    aria-controls={painelRaiId}
-                                                  >
-                                                    <span
-                                                      className="planejamento-rai-icone"
-                                                      aria-hidden="true"
-                                                    >
-                                                      RAI
-                                                    </span>
-
-                                                    <span className="planejamento-rai-resumo">
-                                                      <strong>
-                                                        {`Relatório de Acompanhamento #${raiIndex + 1}`}
-                                                      </strong>
-
-                                                      <span>
-                                                        Data:{" "}
-                                                        {formatarData(rai.data)}
-                                                      </span>
-                                                    </span>
-
-                                                    <span
-                                                      className={`planejamento-rai-seta ${
-                                                        raiExpandido
-                                                          ? "expandido"
-                                                          : ""
-                                                      }`}
-                                                      aria-hidden="true"
-                                                    >
-                                                      ⌄
-                                                    </span>
-                                                  </button>
-                                                </div>
-
-                                                <div
-                                                  className="planejamento-rai-conteudo"
-                                                  id={painelRaiId}
-                                                  hidden={!raiExpandido}
+                                              return (
+                                                <article
+                                                  className="planejamento-rai-item"
+                                                  key={idRai}
                                                 >
-                                                  {raiExpandido && (
-                                                    <RaiView
-                                                      dados={rai}
-                                                      onEdit={
-                                                        onEditarRai
-                                                          ? () =>
-                                                              onEditarRai(
-                                                                rai,
-                                                                pei,
-                                                                pea,
-                                                                aluno,
-                                                              )
-                                                          : undefined
+                                                  <div className="planejamento-rai-cabecalho">
+                                                    <button
+                                                      type="button"
+                                                      className="planejamento-rai-toggle"
+                                                      onClick={() =>
+                                                        alternarRai(idRai)
                                                       }
-                                                    />
-                                                  )}
-                                                </div>
-                                              </article>
-                                            );
-                                          })}
-                                        </div>
-                                      )}
+                                                      aria-expanded={
+                                                        raiExpandido
+                                                      }
+                                                      aria-controls={
+                                                        painelRaiId
+                                                      }
+                                                    >
+                                                      <span
+                                                        className="planejamento-rai-icone"
+                                                        aria-hidden="true"
+                                                      >
+                                                        RAI
+                                                      </span>
 
-                                      <button
-                                        type="button"
-                                        className="planejamento-botao-principal"
-                                        disabled={
-                                          !onNovoRai || identificadorPea == null
-                                        }
-                                        onClick={() =>
-                                          onNovoRai?.(pei, pea, aluno)
-                                        }
-                                      >
-                                        <span aria-hidden="true">+</span>
-                                        Adicionar RAI
-                                      </button>
-                                    </div>
-                                  </>
-                                )}
-                              </div>
-                            </article>
-                          );
-                        })}
-                      </div>
-                    )}
+                                                      <span className="planejamento-rai-resumo">
+                                                        <strong>
+                                                          {`Relatório de Acompanhamento #${raiIndex + 1}`}
+                                                        </strong>
 
-                    <button
-                      type="button"
-                      className="planejamento-botao-principal"
-                      disabled={!onNovoPea || identificadorPei == null}
-                      onClick={() => onNovoPea?.(pei, aluno)}
-                    >
-                      <span aria-hidden="true">+</span>
-                      Adicionar PEA
-                    </button>
+                                                        <span>
+                                                          Data:{" "}
+                                                          {formatarData(
+                                                            rai.data,
+                                                          )}
+                                                        </span>
+                                                      </span>
+
+                                                      <span
+                                                        className={`planejamento-rai-seta ${
+                                                          raiExpandido
+                                                            ? "expandido"
+                                                            : ""
+                                                        }`}
+                                                        aria-hidden="true"
+                                                      >
+                                                        ⌄
+                                                      </span>
+                                                    </button>
+                                                  </div>
+
+                                                  <div
+                                                    className="planejamento-rai-conteudo"
+                                                    id={painelRaiId}
+                                                    hidden={!raiExpandido}
+                                                  >
+                                                    {raiExpandido && (
+                                                      <RaiView
+                                                        dados={rai}
+                                                        onEdit={
+                                                          onEditarRai
+                                                            ? () =>
+                                                                onEditarRai(
+                                                                  rai,
+                                                                  pei,
+                                                                  pea,
+                                                                  aluno,
+                                                                )
+                                                            : undefined
+                                                        }
+                                                      />
+                                                    )}
+                                                  </div>
+                                                </article>
+                                              );
+                                            })}
+                                          </div>
+                                        )}
+
+                                        <button
+                                          type="button"
+                                          className="planejamento-botao-principal"
+                                          disabled={
+                                            !onNovoRai ||
+                                            identificadorPea == null
+                                          }
+                                          onClick={() =>
+                                            onNovoRai?.(pei, pea, aluno)
+                                          }
+                                        >
+                                          <span aria-hidden="true">+</span>
+                                          Adicionar RAI
+                                        </button>
+                                      </div>
+                                    </>
+                                  )}
+                                </div>
+                              </article>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        className="planejamento-botao-principal"
+                        disabled={!onNovoPea || identificadorPei == null}
+                        onClick={() => onNovoPea?.(pei, aluno)}
+                      >
+                        <span aria-hidden="true">+</span>
+                        Adicionar PEA
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
