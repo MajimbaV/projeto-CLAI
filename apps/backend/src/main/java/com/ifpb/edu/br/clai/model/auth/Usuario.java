@@ -1,12 +1,14 @@
 package com.ifpb.edu.br.clai.model.auth;
 
 
+import com.ifpb.edu.br.clai.model.auth.enums.NomeRoles;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -39,4 +41,9 @@ public class Usuario {
         joinColumns = @JoinColumn(name = "usuario_id"),
         inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<Role> roles = new HashSet<>();
+
+
+    public List<String> getRoleNames() {
+        return roles.stream().map(role -> role.getRole().name()).sorted().toList();
+    }
 }
