@@ -50,8 +50,7 @@ public class PeiService {
             String nomeAluno,
             String matriculaAluno,
             Boolean statusAtivo,
-            Pageable pageable
-    ) {
+            Pageable pageable) {
         Specification<Pei> spec = PeiSpecification.comFiltros(nomeAluno, matriculaAluno, statusAtivo);
         return peiRepository.findAll(spec, pageable)
                 .map(PeiMapper::entityToResponse);
@@ -62,8 +61,7 @@ public class PeiService {
             Pageable pageable,
             String nomeAluno,
             String matriculaAluno,
-            Boolean statusAtivo
-    ) {
+            Boolean statusAtivo) {
         return getAllPeis(nomeAluno, matriculaAluno, statusAtivo, pageable);
     }
 
@@ -89,14 +87,17 @@ public class PeiService {
     }
 
     @Transactional
-    public void ativar(UUID id) {
+    public PeiResponseDto ativar(UUID id) {
         Pei pei = buscarOuFalhar(id);
         UUID alunoId = pei.getAluno().getId();
+
         if (peiRepository.existsByAluno_IdAndAtivoTrueAndIdNot(alunoId, id)) {
             throw new BusinessRuleException("O aluno já possui outro PEI ativo.");
         }
+
         pei.setAtivo(true);
-        peiRepository.save(pei);
+        Pei peiAtualizado = peiRepository.save(pei);
+        return PeiMapper.entityToResponse(peiAtualizado);
     }
 
     private Pei buscarOuFalhar(UUID id) {
