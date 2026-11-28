@@ -42,19 +42,13 @@ public class PeiController {
 
     @GetMapping
     public ResponseEntity<Page<PeiResponseDto>> getAllPeis(
-            @RequestParam(required = false)
-            @Size(min = 3, message = "A busca por nome deve conter no mínimo 3 caracteres")
-            String nomeAluno,
+            @RequestParam(required = false) @Size(min = 3, message = "A busca por nome deve conter no mínimo 3 caracteres") String nomeAluno,
 
-            @RequestParam(required = false)
-            @Pattern(regexp = "^\\d+$", message = "A matrícula para busca deve conter apenas números")
-            String matriculaAluno,
+            @RequestParam(required = false) @Pattern(regexp = "^\\d+$", message = "A matrícula para busca deve conter apenas números") String matriculaAluno,
 
-            @RequestParam(required = false)
-            Boolean statusAtivo,
+            @RequestParam(required = false) Boolean statusAtivo,
 
-            @PageableDefault(page = 0, size = 20) Pageable pageable
-    ) {
+            @PageableDefault(page = 0, size = 20) Pageable pageable) {
         Page<PeiResponseDto> peis = peiService.getAllPeis(nomeAluno, matriculaAluno, statusAtivo, pageable);
         return ResponseEntity.ok(peis);
     }
@@ -68,8 +62,7 @@ public class PeiController {
     @PutMapping("/{id}")
     public ResponseEntity<PeiResponseDto> atualizar(
             @PathVariable("id") UUID id,
-            @Valid @RequestBody PeiUpdateRequestDto request
-    ) {
+            @Valid @RequestBody PeiUpdateRequestDto request) {
         return ResponseEntity.ok(peiService.atualizar(id, request));
     }
 
@@ -80,8 +73,8 @@ public class PeiController {
     }
 
     @PatchMapping("/{id}/ativar")
-    public ResponseEntity<Void> ativar(@PathVariable("id") UUID id) {
-        peiService.ativar(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<PeiResponseDto> ativar(@PathVariable("id") UUID id) {
+        PeiResponseDto response = peiService.ativar(id);
+        return ResponseEntity.ok(response);
     }
 }
