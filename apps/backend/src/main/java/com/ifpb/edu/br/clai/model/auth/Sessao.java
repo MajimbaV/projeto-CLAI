@@ -1,6 +1,7 @@
 package com.ifpb.edu.br.clai.model.auth;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -28,4 +29,10 @@ public class Sessao {
     @ManyToOne(optional = false)
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
+
+    public Sessao(String refreshToken, Instant expiresAt, Usuario usuario){
+        this.refreshToken = refreshToken;
+        this.expiresAt = expiresAt;
+        this.usuario = usuario;
+    }
 }
