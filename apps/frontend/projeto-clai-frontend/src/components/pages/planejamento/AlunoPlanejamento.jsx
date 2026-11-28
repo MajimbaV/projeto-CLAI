@@ -6,7 +6,7 @@ import EstudoCasoView from "../estudodecaso/EstudoCasoView";
 import PeiView from "../pei/PeiView";
 import PeaView from "../pea/PeaView";
 import RaiView from "../rai/RaiView";
-import { getPeas } from "../../../services/PeaServiceMock";
+import { getPeasParaVisualizacao } from "../../../services/PeaServiceMock";
 import { getRais } from "../../../services/RaiServiceMock";
 import "./AlunoPlanejamento.css";
 
@@ -484,15 +484,9 @@ function AlunoPlanejamento({
               ? `Plano de Ensino Individualizado #${identificadorPei.toString().slice(-6)}`
               : `Plano de Ensino Individualizado #${index + 1}`;
 
-          // Busca os PEAs vinculados ao PEI atual.
+          // Obtém os PEAs vinculados ao PEI ou os dados de demonstração.
           const listaPeas =
-            identificadorPei != null
-              ? (getPeas({
-                  page: 0,
-                  size: 100,
-                  filters: { peiId: identificadorPei },
-                })?.content ?? [])
-              : [];
+            identificadorPei != null ? getPeasParaVisualizacao(pei, aluno) : [];
 
           return (
             <article
@@ -768,7 +762,8 @@ function AlunoPlanejamento({
                                           className="planejamento-botao-principal"
                                           disabled={
                                             !onNovoRai ||
-                                            identificadorPea == null
+                                            identificadorPea == null ||
+                                            pea.somenteVisualizacao
                                           }
                                           onClick={() =>
                                             onNovoRai?.(pei, pea, aluno)
