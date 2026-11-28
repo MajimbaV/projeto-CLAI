@@ -1,0 +1,31 @@
+package com.ifpb.edu.br.clai.model.auth;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.Instant;
+import java.util.UUID;
+
+@Entity
+@Table(name = "sessao", schema = "public")
+@Getter
+@Setter
+@NoArgsConstructor
+public class Sessao {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @Column(name = "refresh_token", nullable = false, unique = true)
+    private String refreshToken;
+
+    @Column(name = "expires_at", nullable = false)
+    private Instant expiresAt;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "usuario_id")
+    private Usuario usuario;
+}
