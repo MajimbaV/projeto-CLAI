@@ -9,10 +9,10 @@ CREATE TABLE public.role(
 --Inserção das Roles Iniciais
 INSERT INTO public.role(id, role)
 VALUES
-(1, 'ROLE_CLAI_ADMIN'),
-(2, 'ROLE_CLAI_USER'),
-(3, 'ROLE_PROFESSOR'),
-(4, 'ROLE_USER_GERAL');
+(1, 'CLAI_ADMIN'),
+(2, 'CLAI_USER'),
+(3, 'PROFESSOR'),
+(4, 'USER_GERAL');
 
 
 --Tabela Usuario
