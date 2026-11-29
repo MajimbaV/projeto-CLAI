@@ -6,7 +6,6 @@ import EstudoCasoView from "../estudodecaso/EstudoCasoView";
 import PeiView from "../pei/PeiView";
 import PeaView from "../pea/PeaView";
 import RaiView from "../rai/RaiView";
-import { getPeasParaVisualizacao } from "../../../services/PeaServiceMock";
 import { getRais } from "../../../services/RaiServiceMock";
 import "./AlunoPlanejamento.css";
 
@@ -472,7 +471,9 @@ function AlunoPlanejamento({
 
     return (
       <div className="planejamento-lista-planos planejamento-lista-peis">
-        {listaPeis.map((pei, index) => {
+        {listaPeis.map((peiObj, index) => {
+          const pei = peiObj?.pei ?? peiObj;
+          const peas = peiObj?.peas ?? [];
           const identificadorPei = pei?.id ?? pei?._id;
           const idPei = identificadorPei ?? `${matricula}-pei-${index}`;
 
@@ -483,10 +484,6 @@ function AlunoPlanejamento({
             identificadorPei != null
               ? `Plano de Ensino Individualizado #${identificadorPei.toString().slice(-6)}`
               : `Plano de Ensino Individualizado #${index + 1}`;
-
-          // Obtém os PEAs vinculados ao PEI ou os dados de demonstração.
-          const listaPeas =
-            identificadorPei != null ? getPeasParaVisualizacao(pei, aluno) : [];
 
           return (
             <article
@@ -549,19 +546,19 @@ function AlunoPlanejamento({
                         </div>
 
                         <span className="planejamento-contador">
-                          {listaPeas.length}{" "}
-                          {listaPeas.length === 1 ? "registro" : "registros"}
+                          {peas.length}{" "}
+                          {peas.length === 1 ? "registro" : "registros"}
                         </span>
                       </div>
 
-                      {listaPeas.length === 0 ? (
+                      {peas.length === 0 ? (
                         <p className="planejamento-mensagem">
                           Nenhum Plano de Ensino e Aprendizagem cadastrado para
                           este PEI.
                         </p>
                       ) : (
                         <div className="planejamento-lista-peas">
-                          {listaPeas.map((pea, peaIndex) => {
+                          {peas.map((pea, peaIndex) => {
                             const identificadorPea = pea?.id ?? pea?._id;
 
                             const idPea =
