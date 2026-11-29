@@ -14,5 +14,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
     @EntityGraph(attributePaths = "roles")
     Optional<Usuario> findByEmail(String email);
 
+    @EntityGraph(attributePaths = "roles")
+    Optional<Usuario> findWithRolesById(UUID id);
+
     boolean existsByEmail(String email);
 }
