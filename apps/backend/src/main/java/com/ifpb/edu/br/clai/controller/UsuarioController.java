@@ -13,13 +13,11 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.UUID;
 
 @RestController
 public class UsuarioController {
@@ -43,6 +41,21 @@ public class UsuarioController {
         return ResponseEntity.ok(usuarios);
     }
 
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN')")
+    @GetMapping("/usuarios/{id}")
+    public ResponseEntity<UsuarioResponseDto> getUsuarioById(@PathVariable("id") UUID id){
+        Usuario usuario = usuarioService.buscarOuFalhar(id);
+        UsuarioResponseDto response = UsuarioMapper.entityToResponse(usuario);
+        return ResponseEntity.ok(response);
+    }
+
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN'")
+    @GetMapping("/usuarios/{email}")
+    public ResponseEntity<UsuarioResponseDto> getUsuarioByEmail(@PathVariable("email") String email){
+        Usuario usuario = usuarioService.findByEmail(email);
+        UsuarioResponseDto response = UsuarioMapper.entityToResponse(usuario);
+        return ResponseEntity.ok(response);
+    }
 
     @PostMapping("/usuarios")
     @PreAuthorize("hasAnyRole('CLAI_ADMIN')")
