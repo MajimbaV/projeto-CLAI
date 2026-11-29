@@ -34,7 +34,7 @@ public class Usuario {
     private String nome;
 
     @Column(name = "status", nullable = false)
-    private boolean status = true;
+    private Boolean status = true;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "usuarios_roles",
