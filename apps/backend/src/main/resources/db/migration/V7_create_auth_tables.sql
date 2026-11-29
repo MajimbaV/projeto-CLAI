@@ -47,7 +47,7 @@ CREATE INDEX idx_usuario_role_role_id ON public.usuarios_roles(role_id);
 --Tabela das Sessões (Armazena os RefreshTokens)
 CREATE TABLE public.sessao(
     id uuid NOT NULL,
-    refresh_token text NOT NULL UNIQUE,
+    hash_refresh_token text NOT NULL UNIQUE,
     expires_at TIMESTAMPTZ NOT NULL,
     usuario_id uuid NOT NULL,
 

@@ -11,7 +11,7 @@ import java.util.UUID;
 @Repository
 public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
 
-    Optional<Sessao> findByRefreshToken(String refreshToken);
+    Optional<Sessao> findByHashRefreshToken(String hashRefreshToken);
 
     // DELETE FROM sessions WHERE expires_at < ?  (devolve quantas linhas apagou)
     long deleteByExpiresAtBefore(Instant instant);

@@ -20,8 +20,8 @@ public class Sessao {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "refresh_token", nullable = false, unique = true)
-    private String refreshToken;
+    @Column(name = "hash_refresh_token", nullable = false, unique = true)
+    private String hashRefreshToken;
 
     @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
@@ -31,7 +31,7 @@ public class Sessao {
     private Usuario usuario;
 
     public Sessao(String refreshToken, Instant expiresAt, Usuario usuario){
-        this.refreshToken = refreshToken;
+        this.hashRefreshToken = refreshToken;
         this.expiresAt = expiresAt;
         this.usuario = usuario;
     }
