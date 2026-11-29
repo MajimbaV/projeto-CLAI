@@ -7,7 +7,7 @@ export async function getPeas({page = 0, size = 10, sort = 'componenteCurricular
         }
     }
 
-    const response = await api.get('/cursos', {
+    const response = await api.get('/peas', {
         params: {
             page,
             size,
