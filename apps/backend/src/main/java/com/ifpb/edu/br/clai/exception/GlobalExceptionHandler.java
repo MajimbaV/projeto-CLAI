@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -138,7 +139,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AuthenticationException.class)
     public ProblemDetail handleAuthenticationException(AuthenticationException ex, HttpServletRequest request){
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Usuário ou Senha Inválidos");
+        String detail = (ex instanceof BadCredentialsException && "Bad credentials".equals(ex.getMessage()))
+                ? "Usuário ou Senha Inválidos"
+                : ex.getMessage();
+
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, detail);
         problemDetail.setTitle("Erro de Autenticação");
         problemDetail.setType(URI.create("https://api.clai.ifpb.edu.br/errors/authentication"));
         problemDetail.setProperty("timestamp", Instant.now());

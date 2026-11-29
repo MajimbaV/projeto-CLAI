@@ -7,6 +7,8 @@ import com.ifpb.edu.br.clai.repository.SessaoRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.CredentialsExpiredException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -75,16 +77,16 @@ public class TokenService {
     // Devolve a sessao do refresh token ou responde 401
     public Sessao findValidSession(String rawRefreshToken) {
         if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token ausente");
+            throw new BadCredentialsException("Refresh token ausente");
         }
 
         String hashedRefreshToken = hashToken(rawRefreshToken);
         Sessao session = sessaoRepository.findByHashRefreshToken(hashedRefreshToken)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token invalido"));
+                .orElseThrow(() -> new BadCredentialsException("Refresh token invalido"));
 
         if (session.getExpiresAt().isBefore(Instant.now())) {
             sessaoRepository.delete(session);
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token expirado");
+            throw new CredentialsExpiredException("Refresh token expirado");
         }
 
         if (!session.getUsuario().getStatus()) {
