@@ -550,6 +550,12 @@ function AlunoPlanejamento({
                           {peas.length === 1 ? "registro" : "registros"}
                         </span>
                       </div>
+                      
+                      {errors.pea && (
+                        <p className="planejamento-mensagem">
+                          Erro ao carregar os PEAs: {errors.pea.detail || errors.pea.message || String(errors.pea)}
+                        </p>
+                      )}
 
                       {peas.length === 0 ? (
                         <p className="planejamento-mensagem">
