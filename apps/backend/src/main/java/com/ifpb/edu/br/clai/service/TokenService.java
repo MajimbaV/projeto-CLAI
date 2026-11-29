@@ -14,6 +14,7 @@ import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.charset.StandardCharsets;
@@ -103,6 +104,11 @@ public class TokenService {
         }
     }
 
+    @Transactional
+    public void deleteAllUserSessions(UUID usuarioId){
+        sessaoRepository.deleteAllByUsuarioId(usuarioId);
+    }
+
     // ---------- Cookie do refresh token ----------
 
     public ResponseCookie createRefreshCookie(String rawRefreshToken) {
@@ -112,6 +118,7 @@ public class TokenService {
     public ResponseCookie deleteRefreshCookie() {
         return refreshCookie("", Duration.ZERO);
     }
+
 
     private ResponseCookie refreshCookie(String value, Duration maxAge) {
         return ResponseCookie.from(REFRESH_COOKIE, value)

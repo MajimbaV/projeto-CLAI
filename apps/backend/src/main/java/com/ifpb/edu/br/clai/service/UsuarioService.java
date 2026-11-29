@@ -16,6 +16,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashSet;
@@ -28,12 +29,14 @@ public class UsuarioService implements UserDetailsService {
     private UsuarioRepository usuarioRepository;
     private RoleRepository roleRepository;
     private PasswordEncoder passwordEncoder;
+    private TokenService tokenService;
 
     public UsuarioService(UsuarioRepository usuarioRepository, RoleRepository roleRepository
-            , PasswordEncoder passwordEncoder) {
+            , PasswordEncoder passwordEncoder, TokenService tokenService) {
         this.usuarioRepository = usuarioRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.tokenService = tokenService;
     }
 
     @Override
@@ -79,6 +82,37 @@ public class UsuarioService implements UserDetailsService {
         return UsuarioMapper.entityToResponse(usuarioSalvo);
     }
 
+    @Transactional
+    public void inativarUsuario(String email){
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado com email" + email));
+
+        validarUsuarioAtivo(usuario, "inativar o usuário");
+        tokenService.deleteAllUserSessions(usuario.getId());
+
+        usuario.setStatus(false);
+        usuarioRepository.save(usuario);
+    }
+
+    public void ativarUsuario(String email){
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado com email" + email));
+
+        validarUsuarioInativo(usuario, "ativar o usuário");
+
+        usuario.setStatus(true);
+        usuarioRepository.save(usuario);
+    }
+
+    public void deleteUsuario(String email){
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado com email" + email));
+
+        validarUsuarioInativo(usuario, "apagar o usuário");
+        tokenService.deleteAllUserSessions(usuario.getId());
+
+        usuarioRepository.delete(usuario);
+    }
 
     public void validarUsuarioExiste(String email, UUID id){
         boolean usuarioJaExiste;
@@ -92,6 +126,18 @@ public class UsuarioService implements UserDetailsService {
             throw new BusinessRuleException("Já existe um usúario cadastrado com o email " + email + ".");
         }
 
+    }
+
+    private void validarUsuarioAtivo(Usuario usuario, String operacao) {
+        if (Boolean.FALSE.equals(usuario.getStatus())) {
+            throw new BusinessRuleException("Não é possível " + operacao + " porque o usuário encontra-se Inativo.");
+        }
+    }
+
+    private void validarUsuarioInativo(Usuario usuario, String operacao) {
+        if (!Boolean.FALSE.equals(usuario.getStatus())) {
+            throw new BusinessRuleException("Não é possível " + operacao + " porque o usuário encontra-se Ativo.");
+        }
     }
 
 
