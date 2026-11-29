@@ -63,7 +63,7 @@ public class UsuarioService implements UserDetailsService {
 
         Set<Role> roles = new HashSet<>();
         for (NomeRoles roleName : request.roles()) {
-            Role role = roleRepository.findByRole(roleName.name())
+            Role role = roleRepository.findByRole(roleName)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Role invalida: " + roleName));
             roles.add(role);
         }
