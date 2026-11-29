@@ -1,5 +1,6 @@
 package com.ifpb.edu.br.clai.service;
 
+import com.ifpb.edu.br.clai.exception.ResourceNotFoundException;
 import com.ifpb.edu.br.clai.model.auth.Usuario;
 import com.ifpb.edu.br.clai.repository.RoleRepository;
 import com.ifpb.edu.br.clai.repository.UsuarioRepository;
@@ -8,6 +9,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.UUID;
 
 @Service
 public class UsuarioService implements UserDetailsService {
@@ -34,6 +37,16 @@ public class UsuarioService implements UserDetailsService {
                 .password(usuario.getHashSenha())
                 .roles(usuario.getRoleNames().toArray(new String[0]))
                 .build();
+    }
+
+    public Usuario buscarOuFalhar(UUID id){
+        return usuarioRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado com ID" + id));
+    }
+
+    public Usuario findByEmail(String email){
+        return usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado com email" + email));
     }
 
 
