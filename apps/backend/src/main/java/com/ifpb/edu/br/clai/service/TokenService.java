@@ -1,6 +1,6 @@
 package com.ifpb.edu.br.clai.service;
 
-import com.ifpb.edu.br.clai.dto.auth.TokenResponse;
+import com.ifpb.edu.br.clai.dto.auth.TokenResponseDto;
 import com.ifpb.edu.br.clai.model.auth.Sessao;
 import com.ifpb.edu.br.clai.model.auth.Usuario;
 import com.ifpb.edu.br.clai.repository.SessaoRepository;
@@ -48,7 +48,7 @@ public class TokenService {
 
     // ---------- Access token: JWT de curta duracao, vai no corpo da resposta ----------
 
-    public TokenResponse createAccessToken(Usuario usuario) {
+    public TokenResponseDto createAccessToken(Usuario usuario) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject(usuario.getEmail())                  // "sub": "maria@gmail.com"
@@ -57,7 +57,7 @@ public class TokenService {
                 .claim("roles", usuario.getRoleNames())          // "roles": ["USER"]
                 .build();
         String token = jwtEncoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
-        return new TokenResponse(token, accessTokenExpiration.toSeconds());
+        return new TokenResponseDto(token, accessTokenExpiration.toSeconds());
     }
 
     // ---------- Refresh token: texto aleatorio de longa duracao, vai no cookie ----------

@@ -1,8 +1,8 @@
 package com.ifpb.edu.br.clai.controller;
 
 
-import com.ifpb.edu.br.clai.dto.auth.LoginRequest;
-import com.ifpb.edu.br.clai.dto.auth.TokenResponse;
+import com.ifpb.edu.br.clai.dto.auth.LoginRequestDto;
+import com.ifpb.edu.br.clai.dto.auth.TokenResponseDto;
 import com.ifpb.edu.br.clai.model.auth.Sessao;
 import com.ifpb.edu.br.clai.model.auth.Usuario;
 import com.ifpb.edu.br.clai.service.TokenService;
@@ -28,7 +28,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<TokenResponse> login(@RequestBody LoginRequest request){
+    public ResponseEntity<TokenResponseDto> login(@RequestBody LoginRequestDto request){
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.email(), request.senha())
         );
@@ -42,7 +42,7 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    public TokenResponse refresh(
+    public TokenResponseDto refresh(
             @CookieValue(name = TokenService.REFRESH_COOKIE, required = false) String refreshToken) {
         Sessao session = tokenService.findValidSession(refreshToken);
         return tokenService.createAccessToken(session.getUsuario());
