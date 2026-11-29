@@ -23,9 +23,6 @@ import java.nio.charset.StandardCharsets;
 @Configuration
 public class SecurityConfig {
 
-    @Value("${jwt.secret")
-    private String secret;
-
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -54,13 +51,14 @@ public class SecurityConfig {
 
     //Assina os Access Tokens
     @Bean
-    public JwtEncoder jwtEncoder() { return NimbusJwtEncoder.withSecretKey(secretKey()).build(); }
+    public JwtEncoder jwtEncoder(@Value("${jwt.secret}") String secret) {
+        return NimbusJwtEncoder.withSecretKey(secretKey(secret)).build(); }
 
     //Valida a assinatura e a expiração dos tokens
     @Bean
-    public JwtDecoder jwtDecoder() { return NimbusJwtDecoder.withSecretKey(secretKey()).build(); }
+    public JwtDecoder jwtDecoder(@Value("${jwt.secret}") String secret) { return NimbusJwtDecoder.withSecretKey(secretKey(secret)).build(); }
 
     //Usa a mesma chave para assinar e validar (Chave Simétrica com HS256)
-    private SecretKey secretKey() { return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"); }
+    private SecretKey secretKey(String secret) { return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"); }
 
 }
