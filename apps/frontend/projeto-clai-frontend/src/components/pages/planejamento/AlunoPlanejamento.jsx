@@ -7,6 +7,7 @@ import PeiView from "../pei/PeiView";
 import PeaView from "../pea/PeaView";
 import RaiView from "../rai/RaiView";
 import { getRais } from "../../../services/RaiServiceMock";
+import { useToast } from "../../../hooks/useToast";
 import "./AlunoPlanejamento.css";
 
 const ABAS_PLANEJAMENTO = [
@@ -42,6 +43,7 @@ function formatarData(data) {
 function AlunoPlanejamento({
   aluno = {},
   documentos = {},
+  pendenciasDocumentos = {},
   errors = {},
   loadings = {},
   onBack,
@@ -61,6 +63,8 @@ function AlunoPlanejamento({
   const [peisExpandidos, setPeisExpandidos] = useState([]);
   const [peasExpandidos, setPeasExpandidos] = useState([]);
   const [raisExpandidos, setRaisExpandidos] = useState([]);
+
+  const { error: showErrorToast } = useToast();
 
   function alternarEstudo(id) {
     setEstudosExpandidos((atuais) =>
@@ -851,7 +855,7 @@ function AlunoPlanejamento({
           <button
             type="button"
             className="planejamento-botao-principal"
-            onClick={onNovoPei}
+            onClick={!pendenciasDocumentos.pei ? () => {showErrorToast("Esse Aluno Já possui um PEI ativo. Desative o atual antes de cadastrar um novo.")} : onNovoPei}
           >
             <span aria-hidden="true">+</span>
             Novo PEI

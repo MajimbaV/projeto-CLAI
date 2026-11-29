@@ -7,12 +7,44 @@ import { useGetPeisByMatricula } from "../../../hooks/pei/useGetPeisByMatricula"
 import { useGetPeasByMatricula } from "../../../hooks/pea/useGetPeasByMatricula";
 import { useGetEstudosCasoByMatricula } from "../../../hooks/estudo-caso/useGetEstudosCasoByMatricula";
 
-
 function associarPeis(pei, peas){
   const peiObj = {}
   peiObj.pei = pei
   peiObj.peas = peas.filter(pea => pea.peiId === pei.id)
   return peiObj
+}
+
+function checkPendencia(documento) {
+  if (documento && documento.length > 0) {
+    for (const doc of documento) {
+      if (doc.statusAtivo === true || doc.pei.statusAtivo === true || doc.statusEstudoDeCaso === "VALIDO") {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+function pendenciasDocumentos(documentos) {
+  const pendenciaDocumentos = {
+    estudoCaso: true,
+    planoAcao: true,
+    pei: true,
+  }
+
+  if (documentos.estudosCaso && documentos.estudosCaso.length > 0) {
+    pendenciaDocumentos.estudoCaso = checkPendencia(documentos.estudosCaso);
+  }
+
+  if (documentos.planosAcao && documentos.planosAcao.length > 0) {
+    pendenciaDocumentos.planoAcao = checkPendencia(documentos.planosAcao);
+  }
+
+  if (documentos.peis && documentos.peis.length > 0) {
+    pendenciaDocumentos.pei = checkPendencia(documentos.peis);
+  }
+
+  return pendenciaDocumentos;
 }
 
 
@@ -68,9 +100,8 @@ function AlunoPlanejamentoPage() {
     documentos.estudosCaso = estudosCaso;
     documentos.planosAcao = planosAcao;
     documentos.peis = peis.map((pei) => associarPeis(pei, peas));
+    console.log("Documentos:", documentos);
 
-    console.log("Documentos:", documentos); // Adicione este log para depuração
-    console.log("Peas:", peas); // Adicione este log para depuração
     return documentos;
   }
 
@@ -261,6 +292,7 @@ function AlunoPlanejamentoPage() {
     <AlunoPlanejamento
       aluno={aluno}
       documentos={getDocumentos()}
+      pendenciasDocumentos={pendenciasDocumentos(getDocumentos())}
       errors={getErrors()}
       loadings={getLoadings()}
       onBack={() => navigate("/planejamento/alunos")}
