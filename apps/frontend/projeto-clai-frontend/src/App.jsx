@@ -22,6 +22,14 @@ import EditPeiPage from "./components/pages/pei/EditPeiPage";
 import NewPeiPage from "./components/pages/pei/NewPeiPage";
 
 import AddPeaPage from "./components/pages/pea/AddPeaPage";
+import AddRaiPage from "./components/pages/rai/AddRaiPage";
+import EditRaiPage from "./components/pages/rai/EditRaiPage";
+
+import Cursos from "./components/pages/dadosacademicos/Cursos";
+import CursoViewPage from "./components/pages/dadosacademicos/CursoViewPage";
+
+import CreateCursoPage from "./components/pages/cursoform/CreateCursoPage";
+import EditCursoPage from "./components/pages/cursoform/EditCursoPage";
 
 function App() {
   return (
@@ -81,6 +89,27 @@ function App() {
         <Route
           path="planejamento/alunos/:matricula/pei/:peiId/pea/novo"
           element={<AddPeaPage />}
+        />
+
+        {/* Dados Acadêmicos - Cursos */}
+        <Route path="dados-academicos/cursos" element={<Cursos />} />
+        <Route
+          path="dados-academicos/cursos/novo"
+          element={<CreateCursoPage />}
+        />
+        <Route
+          path="dados-academicos/cursos/:id/editar"
+          element={<EditCursoPage />}
+        />
+        <Route path="dados-academicos/cursos/:id" element={<CursoViewPage />} />
+        {/* Rotas do RAI */}
+        <Route
+          path="planejamento/alunos/:matricula/pei/:peiId/pea/:peaId/rai/novo"
+          element={<AddRaiPage />}
+        />
+        <Route
+          path="planejamento/alunos/:matricula/pei/:peiId/pea/:peaId/rai/:raiId/editar"
+          element={<EditRaiPage />}
         />
       </Route>
     </Routes>
