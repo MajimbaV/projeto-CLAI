@@ -98,7 +98,7 @@ public class TokenService {
     }
 
     public void deleteSession(String rawRefreshToken) {
-        if (rawRefreshToken != null && rawRefreshToken.isEmpty()) {
+        if (rawRefreshToken != null && !rawRefreshToken.isEmpty()) {
             String hashedRefreshToken = hashToken(rawRefreshToken);
             sessaoRepository.findByHashRefreshToken(hashedRefreshToken).ifPresent(sessaoRepository::delete);
         }
