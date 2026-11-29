@@ -203,7 +203,14 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
     public ProblemDetail handleDataIntegrityViolation(org.springframework.dao.DataIntegrityViolationException ex, HttpServletRequest request) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "A operação não pôde ser concluída devido a um conflito de dados.");
+        String msg = ex.getMessage();
+        boolean isMensagemTecnicaHibernate = msg != null && msg.contains("could not execute statement");
+
+        String detail = (msg != null && !msg.isBlank() && !isMensagemTecnicaHibernate)
+                ? msg
+                : "A operação não pôde ser concluída devido a um conflito de dados.";
+
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, detail);
         problemDetail.setTitle("Conflito de Integridade de Dados");
         problemDetail.setType(URI.create("https://api.clai.ifpb.edu.br/errors/data-conflict"));
         problemDetail.setProperty("timestamp", Instant.now());

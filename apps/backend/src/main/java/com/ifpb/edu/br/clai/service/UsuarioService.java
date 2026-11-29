@@ -10,6 +10,7 @@ import com.ifpb.edu.br.clai.model.auth.Usuario;
 import com.ifpb.edu.br.clai.model.auth.enums.NomeRoles;
 import com.ifpb.edu.br.clai.repository.RoleRepository;
 import com.ifpb.edu.br.clai.repository.UsuarioRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -134,7 +135,7 @@ public class UsuarioService implements UserDetailsService {
             usuarioJaExiste = usuarioRepository.existsById(id);
         }
         if(usuarioJaExiste){
-            throw new BusinessRuleException("Já existe um usúario cadastrado com o email " + email + ".");
+            throw new DataIntegrityViolationException("Já existe um usúario cadastrado com o email " + email + ".");
         }
 
     }
