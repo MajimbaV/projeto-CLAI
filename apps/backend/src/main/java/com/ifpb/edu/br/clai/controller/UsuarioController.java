@@ -49,7 +49,7 @@ public class UsuarioController {
         return ResponseEntity.ok(response);
     }
 
-    @PreAuthorize("hasAnyRole('CLAI_ADMIN'")
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN')")
     @GetMapping("/usuarios/{email}")
     public ResponseEntity<UsuarioResponseDto> getUsuarioByEmail(@PathVariable("email") String email){
         Usuario usuario = usuarioService.findByEmail(email);
