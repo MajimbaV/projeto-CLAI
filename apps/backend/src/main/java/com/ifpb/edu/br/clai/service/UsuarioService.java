@@ -64,11 +64,13 @@ public class UsuarioService implements UserDetailsService {
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado com email" + email));
     }
 
+    @Transactional(readOnly = true)
     public Page<UsuarioResponseDto> getAllUsuarios(Pageable pageable){
         return usuarioRepository.findAll(pageable)
                 .map(UsuarioMapper::entityToResponse);
     }
 
+    @Transactional
     public UsuarioResponseDto createUsuario(UsuarioRequestDto request) {
         validarUsuarioExiste(request.usuarioEmail(), null);
 
@@ -111,6 +113,7 @@ public class UsuarioService implements UserDetailsService {
         usuarioRepository.save(usuario);
     }
 
+    @Transactional
     public void deleteUsuario(String email){
         Usuario usuario = usuarioRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado com email" + email));
