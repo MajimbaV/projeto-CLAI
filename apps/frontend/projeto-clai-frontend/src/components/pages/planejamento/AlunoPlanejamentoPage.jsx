@@ -100,8 +100,7 @@ function AlunoPlanejamentoPage() {
     documentos.estudosCaso = estudosCaso;
     documentos.planosAcao = planosAcao;
     documentos.peis = peis.map((pei) => associarPeis(pei, peas));
-    console.log("Documentos:", documentos);
-
+    
     return documentos;
   }
 

@@ -38,9 +38,19 @@ export default function EditPeiPage() {
 
   const { mutate: updatePei, isPending, error: errorUpdate } = useUpdatePei(id);
 
-  const caminhoDeVolta = matricula
-    ? `/planejamento/alunos/${encodeURIComponent(matricula)}`
-    : "/planejamento/alunos";
+  function voltarAoPlanejamento() {
+    if (location.state?.returnTo) {
+      navigate(location.state.returnTo);
+      return;
+    }
+
+    if (matricula) {
+      navigate(`/planejamento/alunos/${encodeURIComponent(matricula)}`);
+      return;
+    }
+
+    navigate(-1);
+  }
 
   if (isLoadingPei || isLoadingAluno) {
     return <div>Carregando dados...</div>;
@@ -50,7 +60,7 @@ export default function EditPeiPage() {
     return (
       <div>
         <p>Não foi possível carregar os dados do PEI ou do estudante.</p>
-        <button type="button" onClick={() => navigate(caminhoDeVolta)}>
+        <button type="button" onClick={() => voltarAoPlanejamento()}>
           Voltar
         </button>
       </div>
@@ -64,7 +74,7 @@ export default function EditPeiPage() {
       isPending={isPending}
       error={errorPei || errorAluno || errorUpdate}
       updatePei={updatePei}
-      onCancel={() => navigate(caminhoDeVolta)}
+      onCancel={voltarAoPlanejamento}
     />
   );
 }
