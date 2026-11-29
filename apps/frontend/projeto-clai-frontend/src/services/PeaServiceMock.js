@@ -66,9 +66,11 @@ function validarVinculos(data) {
   }
 
   const pei = getPeiById(String(data.peiId));
+
   if (pei && String(pei.alunoId) !== String(data.alunoId)) {
     throw new Error("O PEI informado não pertence ao aluno associado.");
   }
+
   if (
     pei &&
     data.alunoMatricula &&
@@ -80,6 +82,8 @@ function validarVinculos(data) {
   return pei;
 }
 
+// Listagem utilizada pelo RAI.
+// Mantém exclusivamente os PEAs registrados no mock original.
 export function getPeas({ page = 0, size = 20, filters = {} } = {}) {
   let resultado = peas;
 
@@ -111,12 +115,56 @@ export function getPeas({ page = 0, size = 20, filters = {} } = {}) {
   };
 }
 
+// Listagem demonstrativa exclusiva da visualização do PEA.
+// Para PEIs sem registros no mock original, utiliza os dados de exemplo
+// sem modificar os vínculos utilizados pelo RAI.
+export function getPeasParaVisualizacao(pei, aluno) {
+  const identificadorPei = pei?.id ?? pei?._id;
+
+  if (identificadorPei == null) {
+    return [];
+  }
+
+  const peasVinculados = peas.filter(
+    (pea) => String(pea.peiId) === String(identificadorPei),
+  );
+
+  // Preserva os registros originais utilizados pelo RAI.
+  if (peasVinculados.length > 0) {
+    return peasVinculados.map((pea) => ({ ...pea }));
+  }
+
+  const alunoId = String(pei?.alunoId ?? aluno?.id ?? aluno?._id ?? "");
+
+  const alunoMatricula = String(
+    pei?.alunoMatricula ?? aluno?.alunoMatricula ?? aluno?.matricula ?? "",
+  );
+
+  // Gera registros temporários apenas para apresentação.
+  return peasIniciais.map((peaExemplo, index) => {
+    const dados = { ...peaExemplo };
+
+    delete dados.id;
+    delete dados.peiIndex;
+
+    return {
+      ...dados,
+      id: `mock-visualizacao-${identificadorPei}-${index + 1}`,
+      alunoId,
+      alunoMatricula,
+      peiId: String(identificadorPei),
+      somenteVisualizacao: true,
+    };
+  });
+}
+
 export function getPeaById(id) {
   return peas.find((pea) => String(pea.id) === String(id)) || null;
 }
 
 export function postPea(data) {
   const pei = validarVinculos(data);
+
   // Novos registros permanecem disponíveis durante a execução da aplicação.
   const novoPea = {
     ...data,
@@ -134,5 +182,6 @@ export function postPea(data) {
 export function deletePea(id) {
   const quantidadeAnterior = peas.length;
   peas = peas.filter((pea) => String(pea.id) !== String(id));
+
   return peas.length < quantidadeAnterior;
 }

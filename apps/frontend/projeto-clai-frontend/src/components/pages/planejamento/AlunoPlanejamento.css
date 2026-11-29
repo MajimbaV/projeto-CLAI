@@ -1095,3 +1095,25 @@
 .planejamento-pei-detalhes > .planejamento-botao-principal {
   margin-top: 12px;
 }
+
+/* =========================================
+   Separação entre PEI e PEAs
+========================================= */
+
+.planejamento-pea-container {
+  min-width: 0;
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 2px solid #d1d5db;
+}
+
+.planejamento-pea-container > .planejamento-lista-header {
+  margin-bottom: 14px;
+}
+
+@media (max-width: 560px) {
+  .planejamento-pea-container {
+    margin-top: 22px;
+    padding-top: 18px;
+  }
+}
