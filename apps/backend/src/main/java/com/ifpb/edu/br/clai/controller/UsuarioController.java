@@ -3,8 +3,6 @@ package com.ifpb.edu.br.clai.controller;
 
 import com.ifpb.edu.br.clai.dto.usuario.UsuarioRequestDto;
 import com.ifpb.edu.br.clai.dto.usuario.UsuarioResponseDto;
-import com.ifpb.edu.br.clai.mapper.UsuarioMapper;
-import com.ifpb.edu.br.clai.model.auth.Usuario;
 import com.ifpb.edu.br.clai.service.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -29,8 +27,7 @@ public class UsuarioController {
 
     @GetMapping("/me")
     public ResponseEntity<UsuarioResponseDto> me(Authentication authentication){
-        Usuario usuario = usuarioService.findByEmail(authentication.getName());
-        UsuarioResponseDto response = UsuarioMapper.entityToResponse(usuario);
+        UsuarioResponseDto response = usuarioService.buscarDtoPorEmail(authentication.getName());
         return ResponseEntity.ok(response);
     }
 
@@ -44,16 +41,14 @@ public class UsuarioController {
     @PreAuthorize("hasAnyRole('CLAI_ADMIN')")
     @GetMapping("/usuarios/{id}")
     public ResponseEntity<UsuarioResponseDto> getUsuarioById(@PathVariable("id") UUID id){
-        Usuario usuario = usuarioService.buscarOuFalhar(id);
-        UsuarioResponseDto response = UsuarioMapper.entityToResponse(usuario);
+        UsuarioResponseDto response = usuarioService.buscarDtoOuFalhar(id);
         return ResponseEntity.ok(response);
     }
 
     @PreAuthorize("hasAnyRole('CLAI_ADMIN')")
     @GetMapping("/usuarios/email/{email}")
     public ResponseEntity<UsuarioResponseDto> getUsuarioByEmail(@PathVariable("email") String email){
-        Usuario usuario = usuarioService.findByEmail(email);
-        UsuarioResponseDto response = UsuarioMapper.entityToResponse(usuario);
+        UsuarioResponseDto response = usuarioService.buscarDtoPorEmail(email);
         return ResponseEntity.ok(response);
     }
 
