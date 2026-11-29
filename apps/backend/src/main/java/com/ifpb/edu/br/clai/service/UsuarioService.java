@@ -86,6 +86,7 @@ public class UsuarioService implements UserDetailsService {
         UsuarioMapper.requestToEntity(request, usuario);
         usuario.setHashSenha(passwordEncoder.encode(request.usuarioSenha()));
         usuario.setRoles(roles);
+        usuario.setStatus(true);
 
         Usuario usuarioSalvo = usuarioRepository.save(usuario);
         return UsuarioMapper.entityToResponse(usuarioSalvo);
