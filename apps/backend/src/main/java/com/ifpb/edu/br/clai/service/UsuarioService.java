@@ -45,6 +45,7 @@ public class UsuarioService implements UserDetailsService {
                 .withUsername(usuario.getEmail())
                 .password(usuario.getHashSenha())
                 .roles(usuario.getRoleNames().toArray(new String[0]))
+                .disabled(!usuario.getStatus())
                 .build();
     }
 

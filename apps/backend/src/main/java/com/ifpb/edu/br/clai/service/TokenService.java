@@ -7,6 +7,7 @@ import com.ifpb.edu.br.clai.repository.SessaoRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
@@ -84,6 +85,11 @@ public class TokenService {
         if (session.getExpiresAt().isBefore(Instant.now())) {
             sessaoRepository.delete(session);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token expirado");
+        }
+
+        if (!session.getUsuario().getStatus()) {
+            sessaoRepository.delete(session);
+            throw new DisabledException("Usuário Inativo");
         }
         return session;
     }
