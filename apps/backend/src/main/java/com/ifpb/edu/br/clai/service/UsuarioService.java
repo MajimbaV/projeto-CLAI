@@ -10,6 +10,8 @@ import com.ifpb.edu.br.clai.model.auth.Usuario;
 import com.ifpb.edu.br.clai.model.auth.enums.NomeRoles;
 import com.ifpb.edu.br.clai.repository.RoleRepository;
 import com.ifpb.edu.br.clai.repository.UsuarioRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -60,6 +62,11 @@ public class UsuarioService implements UserDetailsService {
     public Usuario findByEmail(String email){
         return usuarioRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado com email" + email));
+    }
+
+    public Page<UsuarioResponseDto> getAllUsuarios(Pageable pageable){
+        return usuarioRepository.findAll(pageable)
+                .map(UsuarioMapper::entityToResponse);
     }
 
     public UsuarioResponseDto createUsuario(UsuarioRequestDto request) {
