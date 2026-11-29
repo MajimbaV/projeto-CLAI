@@ -50,7 +50,7 @@ public class UsuarioController {
     }
 
     @PreAuthorize("hasAnyRole('CLAI_ADMIN')")
-    @GetMapping("/usuarios/{email}")
+    @GetMapping("/usuarios/email/{email}")
     public ResponseEntity<UsuarioResponseDto> getUsuarioByEmail(@PathVariable("email") String email){
         Usuario usuario = usuarioService.findByEmail(email);
         UsuarioResponseDto response = UsuarioMapper.entityToResponse(usuario);
