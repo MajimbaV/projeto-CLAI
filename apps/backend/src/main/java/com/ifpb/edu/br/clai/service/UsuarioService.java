@@ -55,11 +55,13 @@ public class UsuarioService implements UserDetailsService {
                 .build();
     }
 
+    @Transactional(readOnly = true)
     public Usuario buscarOuFalhar(UUID id){
         return usuarioRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado com ID" + id));
     }
 
+    @Transactional(readOnly = true)
     public Usuario findByEmail(String email){
         return usuarioRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado com email" + email));
