@@ -62,9 +62,25 @@ public class UsuarioService implements UserDetailsService {
     }
 
     @Transactional(readOnly = true)
+    public UsuarioResponseDto buscarDtoOuFalhar(UUID id) {
+        Usuario usuario = usuarioRepository.findWithRolesById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Usuário não encontrado com ID " + id));
+        return UsuarioMapper.entityToResponse(usuario);
+    }
+
+    @Transactional(readOnly = true)
     public Usuario findByEmail(String email){
         return usuarioRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado com email" + email));
+    }
+
+    @Transactional(readOnly = true)
+    public UsuarioResponseDto buscarDtoPorEmail(String email) {
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Usuário não encontrado com email " + email));
+        return UsuarioMapper.entityToResponse(usuario);
     }
 
     @Transactional(readOnly = true)
