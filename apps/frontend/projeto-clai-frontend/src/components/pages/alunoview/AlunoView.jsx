@@ -1,4 +1,5 @@
 import { useGetAlunoByMatricula } from "../../../hooks/aluno/useGetAlunoByMatricula";
+import { Can } from "../../auth/Can";
 import { HiPencilAlt, HiArchive, HiCheck ,HiChevronLeft } from "react-icons/hi";
 
 import "./AlunoView.css";
@@ -107,23 +108,33 @@ function AlunoView({ matriculaAluno, onBack, onEdit, onDelete, onActivate }) {
         </div>
 
         <div className="aluno-view-actions">
-          <button className="aluno-view-action-btn" onClick={() => onEdit?.(aluno)}>
-            <HiPencilAlt className="action-icon"/>
-            Editar aluno
-          </button>
+          
+
 
         { aluno.statusAtivo && (
-          <button className="aluno-view-action-btn btn-archive" onClick={() => onDelete?.(aluno)}>
-            <HiArchive className="action-icon" />
-              Arquivar Aluno
-          </button>
+          <Can roles={["CLAI_ADMIN"]}>
+            <button className="aluno-view-action-btn btn-archive" onClick={() => onDelete?.(aluno)}>
+              <HiArchive className="action-icon" />
+                Arquivar Aluno
+            </button>
+          </Can>
+        ) && (
+          <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
+            <button className="aluno-view-action-btn" onClick={() => onEdit?.(aluno)}>
+              <HiPencilAlt className="action-icon"/>
+              Editar aluno
+            </button>
+          </Can>
         )}
 
+
         {!aluno.statusAtivo && (
-          <button className="aluno-view-action-btn" onClick={() => onActivate?.(aluno)}>
-            <HiCheck className="action-icon" />
-              Ativar Aluno
-          </button>
+          <Can roles={["CLAI_ADMIN"]}>
+            <button className="aluno-view-action-btn" onClick={() => onActivate?.(aluno)}>
+              <HiCheck className="action-icon" />
+                Ativar Aluno
+            </button>
+          </Can>
         )}
    
         </div>
