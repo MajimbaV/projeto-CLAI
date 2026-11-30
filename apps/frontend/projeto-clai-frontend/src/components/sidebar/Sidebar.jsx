@@ -5,6 +5,9 @@ import "./Sidebar.css";
 import DividerImg from "../../assets/Divider.png";
 import { NavLink } from "react-router-dom";
 
+const getSidebarLinkClassName = ({ isActive }) =>
+  isActive ? "sidebar-button active" : "sidebar-button";
+
 function Sidebar() {
   //mudar aqui o usuário para o nome do usuário logado, que será passado como props de integração com o backend
   const [coordenador] = useState("Coordenador");
@@ -24,17 +27,35 @@ function Sidebar() {
         <div className="sidebar-content-title">MENU</div>
         <ul>
           <li>
-            <NavLink to="/alunos" className="sidebar-button">
+            <NavLink
+              to="/"
+              end
+              className={getSidebarLinkClassName}
+            >
+              Início
+            </NavLink>
+          </li>
+          <li>
+            <NavLink
+              to="/alunos"
+              className={getSidebarLinkClassName}
+            >
               Alunos
             </NavLink>
           </li>
           <li>
-            <NavLink to="/planejamento/alunos" className="sidebar-button">
+            <NavLink
+              to="/planejamento/alunos"
+              className={getSidebarLinkClassName}
+            >
               Planejamento
             </NavLink>
           </li>
           <li>
-            <NavLink to="/dados-academicos/cursos" className="sidebar-button">
+            <NavLink
+              to="/dados-academicos/cursos"
+              className={getSidebarLinkClassName}
+            >
               Dados Acadêmicos
             </NavLink>
           </li>
