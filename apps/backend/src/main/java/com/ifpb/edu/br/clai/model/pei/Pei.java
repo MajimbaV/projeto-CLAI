@@ -1,5 +1,6 @@
 package com.ifpb.edu.br.clai.model.pei;
 
+import com.ifpb.edu.br.clai.model.Auditable;
 import com.ifpb.edu.br.clai.model.aluno.Aluno;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -13,7 +14,7 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @Table(name = "pei")
-public class Pei {
+public class Pei extends Auditable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

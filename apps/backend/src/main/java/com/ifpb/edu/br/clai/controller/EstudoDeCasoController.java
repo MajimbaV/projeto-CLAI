@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -27,9 +28,9 @@ public class EstudoDeCasoController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER')")
     public ResponseEntity<EstudoDeCasoResponseDto> createEstudoDeCaso(
-            @Valid @RequestBody EstudoDeCasoRequestDto dto
-    ) {
+            @Valid @RequestBody EstudoDeCasoRequestDto dto) {
         EstudoDeCasoResponseDto response = estudoDeCasoService.createEstudoDeCaso(dto);
 
         URI location = ServletUriComponentsBuilder
@@ -42,9 +43,9 @@ public class EstudoDeCasoController {
     }
 
     @PostMapping("/combinado")
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER')")
     public ResponseEntity<EstudoDeCasoResponseDto> createEstudoDeCasoCombinado(
-            @Valid @RequestBody EstudoDeCasoCombinadoRequestDto dto
-    ) {
+            @Valid @RequestBody EstudoDeCasoCombinadoRequestDto dto) {
         EstudoDeCasoResponseDto response = estudoDeCasoService.createEstudoDeCasoCombinado(dto);
 
         URI location = ServletUriComponentsBuilder
@@ -57,29 +58,31 @@ public class EstudoDeCasoController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER','PROFESSOR','USER_GERAL')")
     public ResponseEntity<Page<EstudoDeCasoResponseDto>> getAllEstudosDeCaso(
             Pageable pageable,
             @RequestParam(value = "nomeAluno", required = false) String nomeAluno,
             @RequestParam(value = "matriculaAluno", required = false) String matriculaAluno,
-            @RequestParam(value = "situacao", required = false) SituacaoEstudoDeCaso situacao
-    ) {
-        Page<EstudoDeCasoResponseDto> response = estudoDeCasoService.getAllEstudosDeCaso(pageable, nomeAluno, matriculaAluno, situacao);
+            @RequestParam(value = "situacao", required = false) SituacaoEstudoDeCaso situacao) {
+        Page<EstudoDeCasoResponseDto> response = estudoDeCasoService.getAllEstudosDeCaso(pageable, nomeAluno,
+                matriculaAluno, situacao);
         return ResponseEntity.ok(response);
     }
-  
-      @PutMapping("/{id}")
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER')")
     public ResponseEntity<EstudoDeCasoResponseDto> updateEstudoDeCaso(
             @PathVariable("id") UUID id,
-            @Valid @RequestBody EstudoDeCasoAtualizacaoRequestDTO dto
-    ) {
+            @Valid @RequestBody EstudoDeCasoAtualizacaoRequestDTO dto) {
         EstudoDeCasoResponseDto response = estudoDeCasoService.updateEstudoDeCaso(id, dto);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER','PROFESSOR','USER_GERAL')")
     public ResponseEntity<EstudoDeCasoResponseDto> getEstudoDeCasoById(@PathVariable UUID id) {
         EstudoDeCasoResponseDto response = estudoDeCasoService.getEstudoDeCasoById(id);
-        
+
         return ResponseEntity.ok(response);
     }
 }

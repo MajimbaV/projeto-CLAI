@@ -11,6 +11,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.net.URI;
 import java.util.UUID;
@@ -27,6 +28,7 @@ public class AlunoController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER','PROFESSOR','USER_GERAL')")
     public ResponseEntity<Page<AlunoResponseDto>> getAllAlunos(
             @RequestParam(required = false) String nome,
             @RequestParam(required = false) String matricula,
@@ -44,13 +46,15 @@ public class AlunoController {
     }
 
     @GetMapping("/matricula/{matricula}")
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER','PROFESSOR','USER_GERAL')")
     public ResponseEntity<AlunoResponseDto> getAlunoById(@PathVariable("matricula") String matricula) {
         AlunoResponseDto response = alunoService.getAlunoByMatricula(matricula);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping
-    public ResponseEntity<AlunoResponseDto> createAluno(@Valid @RequestBody AlunoRequestDto dto){
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER')")
+    public ResponseEntity<AlunoResponseDto> createAluno(@Valid @RequestBody AlunoRequestDto dto) {
         AlunoResponseDto response = alunoService.createAluno(dto);
 
         URI location = ServletUriComponentsBuilder
@@ -63,19 +67,23 @@ public class AlunoController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<AlunoResponseDto> updateAluno(@PathVariable("id") UUID id, @Valid @RequestBody AlunoRequestDto dto) {
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER')")
+    public ResponseEntity<AlunoResponseDto> updateAluno(@PathVariable("id") UUID id,
+            @Valid @RequestBody AlunoRequestDto dto) {
         AlunoResponseDto response = alunoService.updateAluno(id, dto);
         return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/matricula/{matricula}")
+    @PreAuthorize("hasRole('CLAI_ADMIN')")
     public ResponseEntity<Void> inativarAluno(@PathVariable("matricula") String matricula) {
         alunoOrquestrador.inativarAlunoComDocumentos(matricula);
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/matricula/{matricula}/ativar")
-    public ResponseEntity<AlunoResponseDto> ativarAluno(@PathVariable("matricula") String matricula){
+    @PreAuthorize("hasRole('CLAI_ADMIN')")
+    public ResponseEntity<AlunoResponseDto> ativarAluno(@PathVariable("matricula") String matricula) {
         alunoService.ativarPorMatricula(matricula);
         AlunoResponseDto response = alunoService.getAlunoByMatricula(matricula);
 

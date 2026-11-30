@@ -1,5 +1,6 @@
 package com.ifpb.edu.br.clai.model.estudodecaso;
 
+import com.ifpb.edu.br.clai.model.Auditable;
 import com.ifpb.edu.br.clai.model.estudodecaso.enums.SituacaoEstudoDeCaso;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -12,7 +13,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
-public class EstudoDeCaso {
+public class EstudoDeCaso extends Auditable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

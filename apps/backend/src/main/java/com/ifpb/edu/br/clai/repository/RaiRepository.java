@@ -9,4 +9,5 @@ import com.ifpb.edu.br.clai.model.rai.Rai;
 
 public interface RaiRepository extends JpaRepository<Rai, UUID>, JpaSpecificationExecutor<Rai>{
     boolean existsByPeaId(UUID peaId);
+    boolean existsByPeaIdAndIdNot(UUID peaId, UUID id);
 }

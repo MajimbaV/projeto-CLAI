@@ -1,5 +1,6 @@
 package com.ifpb.edu.br.clai.model.planoacao;
 
+import com.ifpb.edu.br.clai.model.Auditable;
 import com.ifpb.edu.br.clai.model.aluno.Aluno;
 import com.ifpb.edu.br.clai.model.planoacao.enums.AfirmacaoEnum;
 import jakarta.persistence.*;
@@ -15,7 +16,7 @@ import java.util.UUID;
 @Getter @Setter
 @NoArgsConstructor
 @Table(name = "plano_acao")
-public class PlanoAcao {
+public class PlanoAcao extends Auditable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
