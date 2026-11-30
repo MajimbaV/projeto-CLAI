@@ -1,7 +1,10 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { useAuth } from "./contexts/useAuth";
 
 import MainLayout from "./components/layouts/MainLayout";
 
+import LoginPage from "./components/pages/login/LoginPage";
+import HomePage from "./components/pages/home/HomePage";
 import Alunos from "./components/pages/alunolist/Alunos";
 import CreateAlunoPage from "./components/pages/alunoform/CreateAlunoPage";
 import EditAlunoPage from "./components/pages/alunoform/EditAlunoPage";
@@ -30,15 +33,48 @@ import CursoViewPage from "./components/pages/dadosacademicos/CursoViewPage";
 
 import CreateCursoPage from "./components/pages/cursoform/CreateCursoPage";
 import EditCursoPage from "./components/pages/cursoform/EditCursoPage";
-import LoginPage from "./components/pages/login/LoginPage";
+
+function ProtectedRoute({ children }) {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? children : <Navigate to="/login" replace />;
+}
+
+function LoginRoute() {
+  const { isAuthenticated, signIn, authError } = useAuth();
+
+  return isAuthenticated ? (
+    <Navigate to="/" replace />
+  ) : (
+    <LoginPage
+      onAuthenticate={signIn}
+      messages={authError ? { unexpectedError: authError } : {}}
+    />
+  );
+}
 
 function App() {
+  const { isRestoring } = useAuth();
+
+  if (isRestoring) {
+    return (
+      <main className="login-page" role="status" aria-live="polite">
+        Verificando sessão...
+      </main>
+    );
+  }
+
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
-
-      <Route path="/" element={<MainLayout />}>
-        <Route index element={<Navigate to="/alunos" replace />} />
+      <Route path="/login" element={<LoginRoute />} />
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute>
+            <MainLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<HomePage />} />
 
         {/* Rotas de alunos */}
         <Route path="alunos" element={<Alunos />} />
@@ -105,6 +141,7 @@ function App() {
           element={<EditCursoPage />}
         />
         <Route path="dados-academicos/cursos/:id" element={<CursoViewPage />} />
+
         {/* Rotas do RAI */}
         <Route
           path="planejamento/alunos/:matricula/pei/:peiId/pea/:peaId/rai/novo"
@@ -115,6 +152,7 @@ function App() {
           element={<EditRaiPage />}
         />
       </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
