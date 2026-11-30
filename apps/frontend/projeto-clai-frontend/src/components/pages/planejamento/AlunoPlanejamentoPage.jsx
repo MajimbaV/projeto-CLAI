@@ -112,7 +112,7 @@ function AlunoPlanejamentoPage() {
     error: errorPeas,
   } = useGetPeasByMatricula(matricula, {
     page: 0,
-    size: 20,
+    size: 1000,
     sort: "id,asc",
   });
 
