@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Navigate } from "react-router-dom";
+import { useAuth } from "../../../hooks/useAuth";
 import IFPBLogo from "../../../assets/IFPBlogo.png";
 import LoginForm from "./LoginForm";
 import "./LoginPage.css";
@@ -7,37 +9,41 @@ const SAFE_UNEXPECTED_ERROR =
   "Não foi possível realizar o acesso agora. Tente novamente mais tarde.";
 
 function LoginPage({ onAuthenticate, messages = {} }) {
+  const { login, isAuthenticated, isInitializing } = useAuth();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isPending, setIsPending] = useState(false);
   const [feedback, setFeedback] = useState(null);
+
+  
+  if (!isInitializing && isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
 
   async function handleSubmit(credentials) {
     if (isPending) {
       return;
     }
 
-    if (typeof onAuthenticate !== "function") {
-      setFeedback({
-        type: "unexpectedError",
-        message: "A autenticação ainda não está disponível.",
-      });
-      return;
-    }
+    const authenticateFn =
+      typeof onAuthenticate === "function" ? onAuthenticate : login;
 
     setIsPending(true);
     setFeedback(null);
 
     try {
-      await onAuthenticate(credentials);
+      await authenticateFn(credentials);
+      setPassword("");
       setFeedback({
         type: "successMessage",
         message: messages.successMessage || "Login realizado com sucesso.",
       });
-    } catch {
+    } catch (error) {
       setFeedback({
         type: "unexpectedError",
-        message: messages.unexpectedError || SAFE_UNEXPECTED_ERROR,
+        message:
+          error?.message || messages.unexpectedError || SAFE_UNEXPECTED_ERROR,
       });
     } finally {
       setIsPending(false);
