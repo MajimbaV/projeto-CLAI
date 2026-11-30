@@ -64,7 +64,7 @@ function AlunoView({ matriculaAluno, onBack, onEdit, onDelete, onActivate }) {
   const curso = aluno?.curso?.nomeCurso ?? aluno?.alunoCurso ?? aluno?.curso ?? "Não informado"
   const periodoIngresso = aluno.periodoIngresso || aluno.log;
 
-  const possuiStatus = typeof aluno.ativo === "boolean";
+  const possuiStatus = typeof aluno.statusAtivo === "boolean";
 
   function exibir(valor) {
     return valor !== undefined && valor !== null && valor !== ""
@@ -154,11 +154,11 @@ function AlunoView({ matriculaAluno, onBack, onEdit, onDelete, onActivate }) {
           {possuiStatus && (
             <span
               className={`aluno-view-status ${
-                aluno.ativo ? "ativo" : "arquivado"
+                aluno.statusAtivo ? "ativo" : "arquivado"
               }`}
             >
               <span className="aluno-view-status-dot" />
-              {aluno.ativo ? "Ativo" : "Arquivado"}
+              {aluno.statusAtivo ? "Ativo" : "Arquivado"}
             </span>
           )}
         </div>
