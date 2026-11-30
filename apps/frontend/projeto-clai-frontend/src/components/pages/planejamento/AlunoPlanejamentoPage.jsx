@@ -19,11 +19,29 @@ function montarPei(pei, peas, rais) {
   return peiObj
 }
 
-function checkPendencia(documento) {
+function checkPendencia(documento, tipoDocumento) {
   if (documento && documento.length > 0) {
-    for (const doc of documento) {
-      if (doc.statusAtivo === true || doc.pei.statusAtivo === true || doc.statusEstudoDeCaso === "VALIDO") {
-        return false;
+    if (tipoDocumento === "estudoCaso") {
+      for (const doc of documento) {
+        if (doc.statusEstudoDeCaso === "VALIDO") {
+          return false;
+        }
+      }
+    }
+
+    if (tipoDocumento === "planoAcao") {
+      for (const doc of documento) {
+        if (doc.statusAtivo === true) {
+          return false;
+        }
+      }
+    }
+
+    if (tipoDocumento === "pei") {
+      for (const doc of documento) {
+        if (doc.pei.statusAtivo === true) {
+          return false;
+        }
       }
     }
   }
@@ -38,15 +56,15 @@ function pendenciasDocumentos(documentos) {
   }
 
   if (documentos.estudosCaso && documentos.estudosCaso.length > 0) {
-    pendenciaDocumentos.estudoCaso = checkPendencia(documentos.estudosCaso);
+    pendenciaDocumentos.estudoCaso = checkPendencia(documentos.estudosCaso, "estudoCaso");
   }
 
   if (documentos.planosAcao && documentos.planosAcao.length > 0) {
-    pendenciaDocumentos.planoAcao = checkPendencia(documentos.planosAcao);
+    pendenciaDocumentos.planoAcao = checkPendencia(documentos.planosAcao, "planoAcao");
   }
 
   if (documentos.peis && documentos.peis.length > 0) {
-    pendenciaDocumentos.pei = checkPendencia(documentos.peis);
+    pendenciaDocumentos.pei = checkPendencia(documentos.peis, "pei");
   }
 
   return pendenciaDocumentos;
@@ -116,7 +134,9 @@ function AlunoPlanejamentoPage() {
     documentos.estudosCaso = estudosCaso;
     documentos.planosAcao = planosAcao;
     documentos.peis = peis.map((pei) => montarPei(pei, peas, rais));
-    
+
+    console.log("Documentos montados:", documentos);
+
     return documentos;
   }
 
