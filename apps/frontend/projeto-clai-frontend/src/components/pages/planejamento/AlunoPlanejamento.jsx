@@ -555,9 +555,9 @@ function AlunoPlanejamento({
                         </span>
                       </div>
                       
-                      {errors.pea && (
+                      {errors.peas && (
                         <p className="planejamento-mensagem">
-                          Erro ao carregar os PEAs: {errors.pea.detail || errors.pea.message || String(errors.pea)}
+                          Erro ao carregar os PEAs: {errors.peas.detail || errors.peas.message || String(errors.peas)}
                         </p>
                       )}
 
