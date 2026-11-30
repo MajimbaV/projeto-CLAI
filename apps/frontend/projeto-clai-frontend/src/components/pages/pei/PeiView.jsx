@@ -167,7 +167,7 @@ export default function PeiView({ dados, onEdit }) {
         </p>
       </SecaoSanfona>
 
-      {typeof onEdit === "function" && (
+      {onEdit && typeof onEdit === "function" && (
         <div className="pei-view-rodape">
           <button
             type="button"

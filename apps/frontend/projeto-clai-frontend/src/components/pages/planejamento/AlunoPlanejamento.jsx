@@ -536,7 +536,7 @@ function AlunoPlanejamento({
               >
                 {expandido && (
                   <div className="planejamento-pei-detalhes">
-                    <PeiView dados={pei} onEdit={onEditarPei} />
+                    <PeiView dados={pei} onEdit={pei.statisAtivo && onEditarPei ? onEditarPei : undefined} />
 
                     <div className="planejamento-pea-container">
                       <div className="planejamento-lista-header">
@@ -737,15 +737,7 @@ function AlunoPlanejamento({
                                                       <RaiView
                                                         dados={rai}
                                                         onEdit={
-                                                          onEditarRai
-                                                            ? () =>
-                                                                onEditarRai(
-                                                                  rai,
-                                                                  pei,
-                                                                  pea,
-                                                                  aluno,
-                                                                )
-                                                            : undefined
+                                                          (onEditarRai && pei.statusAtivo) ? () => onEditarRai(rai, pei,pea, aluno) : undefined
                                                         }
                                                       />
                                                     )}
@@ -756,21 +748,26 @@ function AlunoPlanejamento({
                                           </div>
                                         )}
 
-                                        <button
-                                          type="button"
-                                          className="planejamento-botao-principal"
-                                          disabled={
-                                            !onNovoRai ||
-                                            identificadorPea == null ||
-                                            pea.somenteVisualizacao
-                                          }
-                                          onClick={listaRais.length <= 0 ? () => {
-                                            onNovoRai?.(pei, pea, aluno)
-                                          } : () => showErrorToast("Este PEA já possui um RAI cadastrado. Não é possível cadastrar mais de um RAI por PEA.") }
-                                        >
-                                          <span aria-hidden="true">+</span>
-                                          Adicionar RAI
-                                        </button>
+                                        
+                                        {pei.statusAtivo && !pea.somenteVisualizacao && (
+                                          <button
+                                            type="button"
+                                            className="planejamento-botao-principal"
+                                            disabled={
+                                              !onNovoRai ||
+                                              identificadorPea == null ||
+                                              pea.somenteVisualizacao
+                                            }
+                                            onClick={listaRais.length <= 0 ? () => {
+                                              onNovoRai?.(pei, pea, aluno)
+                                            } : () => showErrorToast("Este PEA já possui um RAI cadastrado. Não é possível cadastrar mais de um RAI por PEA.") }
+                                          >
+                                            <span aria-hidden="true">+</span>
+                                            Adicionar RAI
+                                          </button>
+                                        )
+                                      }
+
                                       </div>
                                     </>
                                   )}
@@ -781,15 +778,19 @@ function AlunoPlanejamento({
                         </div>
                       )}
 
-                      <button
-                        type="button"
-                        className="planejamento-botao-principal"
-                        disabled={!onNovoPea || identificadorPei == null}
-                        onClick={() => onNovoPea?.(pei, aluno)}
-                      >
-                        <span aria-hidden="true">+</span>
-                        Adicionar PEA
-                      </button>
+                      {pei.statusAtivo && (
+                        <button
+                          type="button"
+                          className="planejamento-botao-principal"
+                          disabled={!onNovoPea || identificadorPei == null}
+                          onClick={() => onNovoPea?.(pei, aluno)}
+                        >
+                          <span aria-hidden="true">+</span>
+                          Adicionar PEA
+                        </button>
+                      )}
+
+                      
                     </div>
                   </div>
                 )}
