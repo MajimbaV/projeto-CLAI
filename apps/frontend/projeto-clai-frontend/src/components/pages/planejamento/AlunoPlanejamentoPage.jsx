@@ -14,29 +14,11 @@ function associarPeis(pei, peas){
   return peiObj
 }
 
-function checkPendencia(documento, tipoDocumento) {
+function checkPendencia(documento) {
   if (documento && documento.length > 0) {
-    if (tipoDocumento === "estudoCaso") {
-      for (const doc of documento) {
-        if (doc.statusEstudoDeCaso === "VALIDO") {
-          return false;
-        }
-      }
-    }
-
-    if (tipoDocumento === "planoAcao") {
-      for (const doc of documento) {
-        if (doc.statusAtivo === true) {
-          return false;
-        }
-      }
-    }
-
-    if (tipoDocumento === "pei") {
-      for (const doc of documento) {
-        if (doc.pei.statusAtivo === true) {
-          return false;
-        }
+    for (const doc of documento) {
+      if (doc.statusAtivo === true || doc.pei.statusAtivo === true || doc.statusEstudoDeCaso === "VALIDO") {
+        return false;
       }
     }
   }
@@ -51,15 +33,15 @@ function pendenciasDocumentos(documentos) {
   }
 
   if (documentos.estudosCaso && documentos.estudosCaso.length > 0) {
-    pendenciaDocumentos.estudoCaso = checkPendencia(documentos.estudosCaso, "estudoCaso");
+    pendenciaDocumentos.estudoCaso = checkPendencia(documentos.estudosCaso);
   }
 
   if (documentos.planosAcao && documentos.planosAcao.length > 0) {
-    pendenciaDocumentos.planoAcao = checkPendencia(documentos.planosAcao, "planoAcao");
+    pendenciaDocumentos.planoAcao = checkPendencia(documentos.planosAcao);
   }
 
   if (documentos.peis && documentos.peis.length > 0) {
-    pendenciaDocumentos.pei = checkPendencia(documentos.peis, "pei");
+    pendenciaDocumentos.pei = checkPendencia(documentos.peis);
   }
 
   return pendenciaDocumentos;
@@ -117,10 +99,8 @@ function AlunoPlanejamentoPage() {
 
     documentos.estudosCaso = estudosCaso;
     documentos.planosAcao = planosAcao;
-    documentos.peis = peis.map((pei) => montarPei(pei, peas, rais));
-
-    console.log("Documentos montados:", documentos);
-
+    documentos.peis = peis.map((pei) => associarPeis(pei, peas));
+    
     return documentos;
   }
 
