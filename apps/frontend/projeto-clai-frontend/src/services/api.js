@@ -1,23 +1,8 @@
 import axios from 'axios';
-import { tokenService, parseValidUserFromToken } from '../utils/token';
+import { tokenService } from '../utils/token';
+import { authService } from './AuthService';
 
 const BASE_URL = import.meta.env.VITE_API_URL;
-const AUTH_ROUTES = [
-    'auth/login',
-    'auth/refresh',
-    'auth/logout',
-]
-const isAuthRoute = (url = '') => {
-    return AUTH_ROUTES.some(route => url.includes(route));
-}
-
-export const authClient = axios.create({
-    baseURL: BASE_URL,
-    withCredentials: true,
-    headers: {
-        'Content-Type': 'application/json',
-    }
-})
 
 const api = axios.create({
     baseURL: BASE_URL,
@@ -43,41 +28,9 @@ const processQueue = (error, token = null) => {
   failedQueue = [];
 };
 
-let refreshPromise = null;
-
-export const refreshAccessToken = async () => {
-  // Se já existe um refresh em andamento, retorna a mesma Promise
-  if (refreshPromise) {
-    return refreshPromise;
-  }
-
-  refreshPromise = authClient
-    .post('/auth/refresh')
-    .then(({ data }) => {
-      const newAccessToken = data?.accessToken;
-
-      if (!newAccessToken || !parseValidUserFromToken(newAccessToken)) {
-        throw new Error('Token renovado inválido ou ausente');
-      }
-
-      tokenService.set(newAccessToken);
-      window.dispatchEvent(
-        new CustomEvent('auth:token-refreshed', { detail: newAccessToken })
-      );
-
-      return newAccessToken;
-    })
-    .finally(() => {
-      // Libera para futuras renovações após concluir (sucesso ou erro)
-      refreshPromise = null;
-    });
-
-  return refreshPromise;
-};
-
 api.interceptors.request.use(
     (config) => {
-        if (isAuthRoute(config.url)) {
+        if (authService.isAuthRoute(config.url)) {
             return config;
         }
 
@@ -102,7 +55,7 @@ api.interceptors.response.use(
     if (!error.response || error.response.status !== 401 || !originalRequest) {
       return Promise.reject(error);
     }
-    if (isAuthRoute(originalRequest.url) || originalRequest._retry) {
+    if (authService.isAuthRoute(originalRequest.url) || originalRequest._retry) {
       return Promise.reject(error);
     }
 
@@ -124,7 +77,7 @@ api.interceptors.response.use(
 
     try {
       
-      const newAccessToken = await refreshAccessToken();
+      const newAccessToken = await authService.refresh();
       processQueue(null, newAccessToken);
 
       // Repete a requisição original que disparou o refresh
