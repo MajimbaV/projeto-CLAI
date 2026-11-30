@@ -13,7 +13,7 @@ export function extrairListaCondicional (condicao, valorStr){
  */
 export function stringParaEnum(valor) {
   if (!valor) return null;
-  return valor
+  return String(valor)
     .trim()
     .normalize("NFD") // Separa os caracteres dos acentos
     .replace(/[\u0300-\u036f]/g, "") // Remove os acentos
