@@ -87,3 +87,21 @@
   height: 20px;
   background-color: #e9f3f8;
 }
+
+@media (max-width: 640px) {
+  .main-layout--home .sidebar {
+    display: none;
+  }
+
+  .main-layout--home .main-wrapper {
+    margin-left: 0;
+  }
+
+  .main-layout--home .main-content {
+    padding: 16px;
+  }
+
+  .main-layout--home .main-header {
+    padding: 0 12px;
+  }
+}

@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import MainLayout from "./components/layouts/MainLayout";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 
+import HomePage from "./components/pages/home/HomePage";
 import Alunos from "./components/pages/alunolist/Alunos";
 import CreateAlunoPage from "./components/pages/alunoform/CreateAlunoPage";
 import EditAlunoPage from "./components/pages/alunoform/EditAlunoPage";
@@ -40,7 +41,7 @@ function App() {
       <Route path="/unauthorized" element={<Navigate to="/" replace />} />
 
       <Route path="/" element={<MainLayout />}>
-        <Route index element={<Navigate to="/alunos" replace />} />
+        <Route index element={<HomePage />} />
 
         {/* Rotas de Visualização dos Alunos */}
         <Route element={<ProtectedRoute />}>

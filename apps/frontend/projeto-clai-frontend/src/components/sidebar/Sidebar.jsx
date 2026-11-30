@@ -7,6 +7,7 @@ import {
   HiOutlineUsers,
   HiOutlineClipboardList,
   HiOutlineAcademicCap,
+  HiOutlineHome
 } from "react-icons/hi";
 import IFPBlogo from "../../assets/IFPBlogo.png";
 import DividerImg from "../../assets/Divider.png";
@@ -25,6 +26,8 @@ function Sidebar({ isCollapsed: controlledCollapsed, onToggleCollapse }) {
     typeof controlledCollapsed === "boolean"
       ? controlledCollapsed
       : internalCollapsed;
+
+  const getSidebarLinkClassName = ({ isActive }) => isActive ? "sidebar-button active" : "sidebar-button";
 
   function handleToggle() {
     if (typeof onToggleCollapse === "function") {
@@ -78,7 +81,13 @@ function Sidebar({ isCollapsed: controlledCollapsed, onToggleCollapse }) {
         {!isCollapsed && <div className="sidebar-content-title">MENU</div>}
         <ul>
           <li>
-            <NavLink to="/alunos" className="sidebar-button" title="Alunos">
+            <NavLink to="/" end className={getSidebarLinkClassName} title="Inicio">
+              <HiOutlineHome className="sidebar-icon" size={18} aria-hidden="true" />
+              {!isCollapsed && <span>Inicio</span>}
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/alunos" className={getSidebarLinkClassName} title="Alunos">
               <HiOutlineUsers className="sidebar-icon" size={18} aria-hidden="true" />
               {!isCollapsed && <span>Alunos</span>}
             </NavLink>
@@ -86,7 +95,7 @@ function Sidebar({ isCollapsed: controlledCollapsed, onToggleCollapse }) {
           <li>
             <NavLink
               to="/planejamento/alunos"
-              className="sidebar-button"
+              className={getSidebarLinkClassName}
               title="Planejamento"
             >
               <HiOutlineClipboardList
@@ -101,7 +110,7 @@ function Sidebar({ isCollapsed: controlledCollapsed, onToggleCollapse }) {
             <Can roles={['CLAI_ADMIN']}>
               <NavLink
                 to="/dados-academicos/cursos"
-                className="sidebar-button"
+                className={getSidebarLinkClassName}
                 title="Dados Acadêmicos"
               >
                 <HiOutlineAcademicCap
