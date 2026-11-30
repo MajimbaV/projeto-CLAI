@@ -1,0 +1,23 @@
+import api from './api';
+
+export async function postRAI(data) {
+    const response = await api.post('/rais', data);
+    return response.data;
+}
+
+export async function getRais({ page = 0, size = 20, sort = 'id,asc', filters = {} } = {}) {
+    const filtros = Object.fromEntries(
+        Object.entries(filters).filter(
+            ([, value]) => value !== '' && value !== null && value !== undefined,
+        ),
+    );
+    const response = await api.get('/rais', {
+        params: { page, size, sort, ...filtros },
+    });
+    return response.data;
+}
+
+export async function getRaiById(id) {
+    const response = await api.get(`/rais/${id}`);
+    return response.data;
+}

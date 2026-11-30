@@ -291,7 +291,7 @@ export default function EstudoCasoView({ dados, onEdit }) {
       </SecaoSanfona>
 
 
-      {typeof onEdit === "function" && (
+      {onEdit && typeof onEdit === "function" && (
         <div className="estudo-view-rodape">
           <button
             type="button"

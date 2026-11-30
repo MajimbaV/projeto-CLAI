@@ -224,7 +224,7 @@ function PlanoAcaoView({ plano, onEdit }) {
       </section>
 
       {/* Ação de Edição no rodapé do componente (opcional) */}
-      {typeof onEdit === "function" && (
+      {onEdit && typeof onEdit === "function" && (
         <div className="plano-acao-view-rodape">
           <button
             type="button"

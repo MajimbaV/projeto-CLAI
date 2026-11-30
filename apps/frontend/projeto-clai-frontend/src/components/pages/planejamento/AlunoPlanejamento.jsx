@@ -1,12 +1,10 @@
 import { useState } from "react";
 import ChevronLeft from "../../../assets/ChevronLeft.png";
-import EditImg from "../../../assets/Edit.png";
 import PlanoAcaoView from "../planoacao/PlanoAcaoView";
 import EstudoCasoView from "../estudodecaso/EstudoCasoView";
 import PeiView from "../pei/PeiView";
 import PeaView from "../pea/PeaView";
 import RaiView from "../rai/RaiView";
-import { getRais } from "../../../services/RaiServiceMock";
 import { useToast } from "../../../hooks/useToast";
 import "./AlunoPlanejamento.css";
 
@@ -267,22 +265,6 @@ function AlunoPlanejamento({
                   </span>
                 </button>
 
-                {expandido && (
-                  <button
-                    type="button"
-                    className="planejamento-estudo-editar planejamento-plano-acao-editar"
-                    title="Editar estudo de caso"
-                    aria-label={`Editar ${titulo}`}
-                    disabled={!onEditarEstudoCaso}
-                    onClick={(evento) => {
-                      evento.stopPropagation();
-                      onEditarEstudoCaso?.(estudo);
-                    }}
-                  >
-                    <img src={EditImg} alt="" />
-                    <span>Editar</span>
-                  </button>
-                )}
               </div>
 
               <div
@@ -291,7 +273,7 @@ function AlunoPlanejamento({
                 hidden={!expandido}
               >
                 {expandido && (
-                  <EstudoCasoView dados={estudo} onEdit={onEditarEstudoCaso} />
+                  <EstudoCasoView dados={estudo} onEdit={estudo.statusEstudoCaso == "VALIDO" && onEditarEstudoCaso ? onEditarEstudoCaso : undefined} />
                 )}
               </div>
             </article>
@@ -398,22 +380,6 @@ function AlunoPlanejamento({
                   </span>
                 </button>
 
-                {expandido && (
-                  <button
-                    type="button"
-                    className="planejamento-estudo-editar planejamento-plano-acao-editar"
-                    title="Editar Plano de Ação"
-                    aria-label="Editar Plano de Ação"
-                    disabled={!onEditarPlanoAcao}
-                    onClick={(evento) => {
-                      evento.stopPropagation();
-                      onEditarPlanoAcao?.(plano);
-                    }}
-                  >
-                    <img src={EditImg} alt="" />
-                    <span>Editar</span>
-                  </button>
-                )}
               </div>
 
               <div
@@ -422,7 +388,7 @@ function AlunoPlanejamento({
                 hidden={!expandido}
               >
                 {expandido && (
-                  <PlanoAcaoView plano={plano} onEdit={onEditarPlanoAcao} />
+                  <PlanoAcaoView plano={plano} onEdit={plano.statusAtivo && onEditarPlanoAcao ? onEditarPlanoAcao : undefined} />
                 )}
               </div>
             </article>
@@ -537,7 +503,7 @@ function AlunoPlanejamento({
               >
                 {expandido && (
                   <div className="planejamento-pei-detalhes">
-                    <PeiView dados={pei} onEdit={onEditarPei} />
+                    <PeiView dados={pei} onEdit={pei.statisAtivo && onEditarPei ? onEditarPei : undefined} />
 
                     <div className="planejamento-pea-container">
                       <div className="planejamento-lista-header">
@@ -589,14 +555,7 @@ function AlunoPlanejamento({
                             const painelPeaId = `pea-${idPea}`;
 
                             // Busca somente os RAIs associados ao PEA atual.
-                            const listaRais =
-                              identificadorPea != null
-                                ? (getRais({
-                                    page: 0,
-                                    size: 100,
-                                    filters: { peaId: identificadorPea },
-                                  })?.content ?? [])
-                                : [];
+                            const listaRais = pea.rais ?? [];
 
                             return (
                               <article
@@ -751,15 +710,7 @@ function AlunoPlanejamento({
                                                       <RaiView
                                                         dados={rai}
                                                         onEdit={
-                                                          onEditarRai
-                                                            ? () =>
-                                                                onEditarRai(
-                                                                  rai,
-                                                                  pei,
-                                                                  pea,
-                                                                  aluno,
-                                                                )
-                                                            : undefined
+                                                          (onEditarRai && pei.statusAtivo) ? () => onEditarRai(rai, pei,pea, aluno) : undefined
                                                         }
                                                       />
                                                     )}
@@ -770,21 +721,26 @@ function AlunoPlanejamento({
                                           </div>
                                         )}
 
-                                        <button
-                                          type="button"
-                                          className="planejamento-botao-principal"
-                                          disabled={
-                                            !onNovoRai ||
-                                            identificadorPea == null ||
-                                            pea.somenteVisualizacao
-                                          }
-                                          onClick={() =>
-                                            onNovoRai?.(pei, pea, aluno)
-                                          }
-                                        >
-                                          <span aria-hidden="true">+</span>
-                                          Adicionar RAI
-                                        </button>
+                                        
+                                        {pei.statusAtivo && !pea.somenteVisualizacao && (
+                                          <button
+                                            type="button"
+                                            className="planejamento-botao-principal"
+                                            disabled={
+                                              !onNovoRai ||
+                                              identificadorPea == null ||
+                                              pea.somenteVisualizacao
+                                            }
+                                            onClick={listaRais.length <= 0 ? () => {
+                                              onNovoRai?.(pei, pea, aluno)
+                                            } : () => showErrorToast("Este PEA já possui um RAI cadastrado. Não é possível cadastrar mais de um RAI por PEA.") }
+                                          >
+                                            <span aria-hidden="true">+</span>
+                                            Adicionar RAI
+                                          </button>
+                                        )
+                                      }
+
                                       </div>
                                     </>
                                   )}
@@ -795,15 +751,19 @@ function AlunoPlanejamento({
                         </div>
                       )}
 
-                      <button
-                        type="button"
-                        className="planejamento-botao-principal"
-                        disabled={!onNovoPea || identificadorPei == null}
-                        onClick={() => onNovoPea?.(pei, aluno)}
-                      >
-                        <span aria-hidden="true">+</span>
-                        Adicionar PEA
-                      </button>
+                      {pei.statusAtivo && (
+                        <button
+                          type="button"
+                          className="planejamento-botao-principal"
+                          disabled={!onNovoPea || identificadorPei == null}
+                          onClick={() => onNovoPea?.(pei, aluno)}
+                        >
+                          <span aria-hidden="true">+</span>
+                          Adicionar PEA
+                        </button>
+                      )}
+
+                      
                     </div>
                   </div>
                 )}

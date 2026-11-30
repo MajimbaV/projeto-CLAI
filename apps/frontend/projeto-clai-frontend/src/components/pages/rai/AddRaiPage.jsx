@@ -3,11 +3,13 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import RaiForm from "./RaiForm";
 
-import { postRai } from "../../../services/RaiServiceMock";
-import { getPeaById } from "../../../services/PeaServiceMock";
-import { getPeiById } from "../../../services/PeiServiceMock";
+import { useGetPei } from "../../../hooks/pei/useGetPei";
+import { useGetPea } from "../../../hooks/pea/useGetPea";
+import { useGetAlunoByMatricula } from "../../../hooks/aluno/useGetAlunoByMatricula";
 
+import { useCreateRai } from "../../../hooks/rai/useCreateRai";
 import { useToast } from "../../../hooks/useToast";
+import { mapearParaRaiDTO, mapearParaRaiForm } from "../../../utils/RaiMapper";
 
 export default function AddRaiPage() {
   const navigate = useNavigate();
@@ -19,62 +21,32 @@ export default function AddRaiPage() {
     peaId: peaIdParam,
   } = useParams();
 
-  const [isPending, setIsPending] = useState(false);
   const [formError, setFormError] = useState(null);
+  const { mutate: createRai, isPending } = useCreateRai();
 
   const estado = location.state ?? {};
 
-  // Recupera o PEA recebido pela navegação ou consulta pelo ID.
   const peaId =
     peaIdParam ??
     estado.peaId ??
     estado.pea?.id ??
     estado.defaultValues?.peaId ??
     "";
+  const { data: pea, isLoading: isLoadingPea, error: errorPea } = useGetPea(peaId);
 
-  const peaRecebido = estado.pea ?? (peaId ? getPeaById(peaId) : null);
+  const peiId = pea?.peiId ?? peiIdParam ?? estado.peiId ?? estado.pei?.id ?? "";
+  const { data: pei, isLoading: isLoadingPei, error: errorPei } = useGetPei(peiId);
 
-  const pea = peaRecebido;
-
-  // O PEI é obtido a partir da associação existente no PEA.
-  const peiId =
-    pea?.peiId ?? peiIdParam ?? estado.peiId ?? estado.pei?.id ?? "";
-
-  const peiRecebido = estado.pei;
-
-  const pei =
-    peiRecebido && String(peiRecebido.id) === String(peiId)
-      ? peiRecebido
-      : peiId
-        ? getPeiById(peiId)
-        : null;
-
-  // Normaliza o estudante recebido pela navegação.
-  const alunoRecebido = estado.aluno ?? null;
-
-  const aluno = alunoRecebido
-    ? {
-        ...alunoRecebido,
-        id: alunoRecebido.id ?? alunoRecebido._id,
-      }
-    : pea && pei
-      ? {
-          id: pea.alunoId,
-          alunoNome: pei.alunoNome ?? "",
-          alunoMatricula: pea.alunoMatricula ?? pei.alunoMatricula ?? "",
-          alunoCurso: estado.defaultValues?.curso ?? pei.alunoCurso ?? "",
-        }
-      : null;
-
-  const alunoId = aluno?.id ?? pea?.alunoId ?? "";
-
+  const alunoId = estado.aluno?.id ?? pea?.alunoId ?? pei?.alunoId ?? "";
   const matricula =
     matriculaParam ??
     estado.matriculaAluno ??
+    aluno?.matricula ??
     aluno?.alunoMatricula ??
     aluno?.matricula ??
     pea?.alunoMatricula ??
     "";
+    const { data: aluno, isLoading: isLoadingAluno, error: errorAluno } = useGetAlunoByMatricula(matricula);
 
   const vinculosCoerentes = Boolean(
     pea &&
@@ -88,7 +60,7 @@ export default function AddRaiPage() {
   );
 
   const defaultValues = {
-    ...estado.defaultValues,
+    ...mapearParaRaiForm(estado.defaultValues),
     alunoId,
     peiId,
     peaId: pea?.id ?? "",
@@ -123,7 +95,17 @@ export default function AddRaiPage() {
   function handleSubmit(payload) {
     setFormError(null);
 
-    if (!payload.alunoId || !payload.peiId || !payload.peaId) {
+    if (
+      payload.alunoId === null ||
+      payload.alunoId === undefined ||
+      payload.alunoId === "" ||
+      payload.peiId === null ||
+      payload.peiId === undefined ||
+      payload.peiId === "" ||
+      payload.peaId === null ||
+      payload.peaId === undefined ||
+      payload.peaId === ""
+    ) {
       const mensagem =
         "Não foi possível identificar o estudante, o PEI ou o PEA associado.";
 
@@ -132,28 +114,35 @@ export default function AddRaiPage() {
       return;
     }
 
-    setIsPending(true);
+    createRai(mapearParaRaiDTO(payload), {
+      onSuccess: () => {
+        showSuccessToast(
+          "Relatório de Acompanhamento Individualizado cadastrado com sucesso!",
+        );
+        voltarAoPlanejamento();
+      },
+      onError: (error) => {
+        setFormError(error);
+        const mensagem =
+          error?.response?.data?.detail ||
+          error?.detail ||
+          error?.message ||
+          "Não foi possível cadastrar o RAI.";
+        showErrorToast(mensagem);
+      },
+    });
+  }
 
-    try {
-      postRai(payload);
+  if(isLoadingAluno || isLoadingPei || isLoadingPea) {
+    return <div>Carregando dados...</div>;
+  }
 
-      showSuccessToast(
-        "Relatório de Acompanhamento Individualizado cadastrado com sucesso!",
-      );
-
-      voltarAoPlanejamento();
-    } catch (error) {
-      const mensagem =
-        error?.response?.data?.detail ||
-        error?.detail ||
-        error?.message ||
-        "Não foi possível cadastrar o RAI.";
-
-      setFormError(new Error(mensagem));
-      showErrorToast(mensagem);
-    } finally {
-      setIsPending(false);
-    }
+  if(errorAluno || errorPei || errorPea) {
+    const mensagem =
+      errorAluno?.response?.data?.detail ||
+      errorPei?.response?.data?.detail ||
+      "Não foi possível carregar os dados.";
+    return <div>{mensagem}</div>;
   }
 
   if (!vinculosCoerentes) {
