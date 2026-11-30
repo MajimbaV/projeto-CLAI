@@ -9,6 +9,7 @@ import { getPeaById } from "../../../services/PeaServiceMock";
 import { getPeiById } from "../../../services/PeiServiceMock";
 
 import { useToast } from "../../../hooks/useToast";
+import { mapearParaRaiForm } from "../../../utils/RaiMapper";
 
 export default function EditRaiPage() {
   const navigate = useNavigate();
@@ -94,8 +95,10 @@ export default function EditRaiPage() {
   // Os dados originais do RAI têm prioridade sobre valores antigos
   // eventualmente recebidos pelo estado de navegação.
   const defaultValues = {
-    ...estado.defaultValues,
-    ...rai,
+    ...mapearParaRaiForm({
+      ...estado.defaultValues,
+      ...rai,
+    }),
 
     alunoId,
     peiId: pei?.id ?? "",
