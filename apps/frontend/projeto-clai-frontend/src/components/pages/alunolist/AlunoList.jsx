@@ -5,6 +5,7 @@ import Selector from "../../queries/selector/Selector.jsx";
 import { contemApenasNumeros } from "../../../utils/validations.js";
 import { useGetAlunos } from "../../../hooks/aluno/useGetAlunos";
 import { useGetCursos } from "../../../hooks/curso/useGetCursos";
+import { Can } from "../../auth/Can";
 import { HiOutlineArchive, HiOutlinePencilAlt, HiOutlineCheck, HiChevronLeft, HiChevronRight} from "react-icons/hi";
 
 
@@ -146,9 +147,11 @@ function AlunoList({ onDelete, onEdit, onView, onAdd, onActivate}) {
       <div className="header">
         <h1 className="header-text">Alunos</h1>
 
-        <button onClick={handleAdd} className="btn-add">
-          + Adicionar Aluno
-        </button>
+        <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
+          <button onClick={handleAdd} className="btn-add">
+            + Adicionar Aluno
+          </button>
+        </Can>
       </div>
 
       <div className="aluno-card">
@@ -211,7 +214,16 @@ function AlunoList({ onDelete, onEdit, onView, onAdd, onActivate}) {
             <tr>
               <th>Aluno</th>
               <th>Curso</th>
-              <th>Ações</th>
+              {!(tabAtual === "arquivados") && (
+              <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
+                <th>Ações</th>
+              </Can>
+              )}
+              {(tabAtual === "arquivados") && (
+              <Can roles={["CLAI_ADMIN"]}>
+                <th>Ativar</th>
+              </Can>
+              )}
             </tr>
           </thead>
 
@@ -232,27 +244,34 @@ function AlunoList({ onDelete, onEdit, onView, onAdd, onActivate}) {
                   <td>{aluno?.curso?.nomeCurso ?? aluno?.alunoCurso ?? aluno?.curso ?? "Não informado"}</td>
 
                   {!(tabAtual === "arquivados") && (
+                    <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
                     <td>
                       <div className="action-buttons">
                         <button onClick={() => handleEdit(aluno)}>
                           {<HiOutlinePencilAlt className="action-icon"/>} 
                         </button>
 
-                        <button onClick={() => handleDelete(aluno)}>
-                          {<HiOutlineArchive className="action-icon archive-icon"/>}
-                        </button>
+                        <Can roles={["CLAI_ADMIN"]}>
+                          <button onClick={() => handleDelete(aluno)}>
+                            {<HiOutlineArchive className="action-icon archive-icon"/>}
+                          </button>
+                        </Can>
                       </div>
                   </td>
+
+                    </Can>
                   )}
 
                   {tabAtual === "arquivados" && (
-                    <td>
-                      <div className="action-buttons">
-                        <button onClick={() => handleActivate(aluno)}>
-                          {<HiOutlineCheck className="action-icon"/>}
-                        </button>
-                      </div>
-                    </td>
+                    <Can roles={["CLAI_ADMIN"]}>
+                      <td>
+                        <div className="action-buttons">
+                          <button onClick={() => handleActivate(aluno)}>
+                            {<HiOutlineCheck className="action-icon"/>}
+                          </button>
+                        </div>
+                      </td>
+                    </Can>
                   )}
 
                 </tr>
