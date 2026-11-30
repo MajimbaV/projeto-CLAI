@@ -1,10 +1,10 @@
 import { useQuery, } from '@tanstack/react-query';
-import { getPea } from '../../services/PeaService';
+import { getPeaById } from '../../services/PeaService';
 
 export function useGetPea(peaId) {
     return useQuery({
         queryKey: ['pea', peaId],
-        queryFn: () => getPea(peaId),
+        queryFn: () => getPeaById(peaId),
         staleTime: 5 * 60 * 1000, // 5 minutos
         placeholderData: (prev) => prev 
     });
