@@ -34,10 +34,13 @@ function LoginPage({ onAuthenticate, messages = {} }) {
         type: "successMessage",
         message: messages.successMessage || "Login realizado com sucesso.",
       });
-    } catch {
+    } catch (error) {
+      const isAuthenticationError = error?.response?.status === 401;
       setFeedback({
-        type: "unexpectedError",
-        message: messages.unexpectedError || SAFE_UNEXPECTED_ERROR,
+        type: isAuthenticationError ? "authenticationError" : "unexpectedError",
+        message: isAuthenticationError
+          ? "E-mail ou senha inválidos."
+          : messages.unexpectedError || SAFE_UNEXPECTED_ERROR,
       });
     } finally {
       setIsPending(false);
