@@ -1,6 +1,5 @@
 import { useState } from "react";
 import ChevronLeft from "../../../assets/ChevronLeft.png";
-import EditImg from "../../../assets/Edit.png";
 import PlanoAcaoView from "../planoacao/PlanoAcaoView";
 import EstudoCasoView from "../estudodecaso/EstudoCasoView";
 import PeiView from "../pei/PeiView";
@@ -266,22 +265,6 @@ function AlunoPlanejamento({
                   </span>
                 </button>
 
-                {expandido && (
-                  <button
-                    type="button"
-                    className="planejamento-estudo-editar planejamento-plano-acao-editar"
-                    title="Editar estudo de caso"
-                    aria-label={`Editar ${titulo}`}
-                    disabled={!onEditarEstudoCaso}
-                    onClick={(evento) => {
-                      evento.stopPropagation();
-                      onEditarEstudoCaso?.(estudo);
-                    }}
-                  >
-                    <img src={EditImg} alt="" />
-                    <span>Editar</span>
-                  </button>
-                )}
               </div>
 
               <div
@@ -290,7 +273,7 @@ function AlunoPlanejamento({
                 hidden={!expandido}
               >
                 {expandido && (
-                  <EstudoCasoView dados={estudo} onEdit={onEditarEstudoCaso} />
+                  <EstudoCasoView dados={estudo} onEdit={estudo.statusEstudoCaso == "VALIDO" && onEditarEstudoCaso ? onEditarEstudoCaso : undefined} />
                 )}
               </div>
             </article>
@@ -397,22 +380,6 @@ function AlunoPlanejamento({
                   </span>
                 </button>
 
-                {expandido && (
-                  <button
-                    type="button"
-                    className="planejamento-estudo-editar planejamento-plano-acao-editar"
-                    title="Editar Plano de Ação"
-                    aria-label="Editar Plano de Ação"
-                    disabled={!onEditarPlanoAcao}
-                    onClick={(evento) => {
-                      evento.stopPropagation();
-                      onEditarPlanoAcao?.(plano);
-                    }}
-                  >
-                    <img src={EditImg} alt="" />
-                    <span>Editar</span>
-                  </button>
-                )}
               </div>
 
               <div
@@ -421,7 +388,7 @@ function AlunoPlanejamento({
                 hidden={!expandido}
               >
                 {expandido && (
-                  <PlanoAcaoView plano={plano} onEdit={onEditarPlanoAcao} />
+                  <PlanoAcaoView plano={plano} onEdit={plano.statusAtivo && onEditarPlanoAcao ? onEditarPlanoAcao : undefined} />
                 )}
               </div>
             </article>
