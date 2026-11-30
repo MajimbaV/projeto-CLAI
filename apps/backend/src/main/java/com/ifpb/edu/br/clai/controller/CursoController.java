@@ -41,6 +41,7 @@ public class CursoController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER','PROFESSOR','USER_GERAL')")
     public ResponseEntity<Page<CursoResponseDto>> listarCursos(
             @RequestParam(required = false) String nomeCurso,
             @RequestParam(required = false) Modalidade modalidade,
@@ -55,12 +56,14 @@ public class CursoController {
     }
 
     @GetMapping("/sigla/{sigla}")
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER','PROFESSOR','USER_GERAL')")
     public ResponseEntity<CursoResponseDto> getCursoBySigla(@PathVariable String sigla) {
         CursoResponseDto response = cursoService.getCursoBySigla(sigla);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER','PROFESSOR','USER_GERAL')")
     public ResponseEntity<CursoResponseDto> getCursoById(@PathVariable("id") UUID id) {
         CursoResponseDto response = cursoService.getCursoById(id);
         return ResponseEntity.ok(response);
