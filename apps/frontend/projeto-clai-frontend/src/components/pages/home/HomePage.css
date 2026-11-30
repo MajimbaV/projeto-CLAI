@@ -9,7 +9,7 @@
   min-height: 280px;
   place-items: center;
   border-radius: 18px;
-  background: linear-gradient(155deg, #f3edda, #e8e1c9 82%);
+  background: #F4EFE6;
   color: #61724f;
 }
 
@@ -123,9 +123,7 @@
   min-height: 340px;
   border-radius: 18px;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 30%, #fffdf5 0, transparent 64%),
-    linear-gradient(155deg, #f3edda, #e8e1c9 82%);
+  background: #F4EFE6;
   box-shadow: 0 12px 30px rgb(79 70 48 / 12%);
 }
 
