@@ -3,6 +3,7 @@ package com.ifpb.edu.br.clai.model.pea;
 import java.util.UUID;
 
 import com.ifpb.edu.br.clai.model.aluno.Aluno;
+import com.ifpb.edu.br.clai.model.Auditable;
 import com.ifpb.edu.br.clai.model.pei.Pei;
 
 import jakarta.persistence.Column;
@@ -25,7 +26,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "pea")
-public class Pea {
+public class Pea extends Auditable {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "pea_id")
