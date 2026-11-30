@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -30,6 +31,7 @@ public class PeiController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER')")
     public ResponseEntity<PeiResponseDto> criar(@Valid @RequestBody PeiRequestDto request) {
         PeiResponseDto response = peiService.criar(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
@@ -40,6 +42,7 @@ public class PeiController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER','PROFESSOR','USER_GERAL')")
     public ResponseEntity<Page<PeiResponseDto>> getAllPeis(
             @RequestParam(required = false) @Size(min = 3, message = "A busca por nome deve conter no mínimo 3 caracteres") String nomeAluno,
 
@@ -53,12 +56,14 @@ public class PeiController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER','PROFESSOR','USER_GERAL')")
     public ResponseEntity<PeiResponseDto> getPeiById(@PathVariable("id") UUID id) {
         PeiResponseDto response = peiService.getPeiById(id);
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER')")
     public ResponseEntity<PeiResponseDto> atualizar(
             @PathVariable("id") UUID id,
             @Valid @RequestBody PeiUpdateRequestDto request) {
@@ -66,12 +71,14 @@ public class PeiController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('CLAI_ADMIN')")
     public ResponseEntity<Void> desativar(@PathVariable("id") UUID id) {
         peiService.desativar(id);
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/ativar")
+    @PreAuthorize("hasRole('CLAI_ADMIN')")
     public ResponseEntity<PeiResponseDto> ativar(@PathVariable("id") UUID id) {
         PeiResponseDto response = peiService.ativar(id);
         return ResponseEntity.ok(response);
