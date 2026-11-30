@@ -554,6 +554,12 @@ function AlunoPlanejamento({
                           {peas.length === 1 ? "registro" : "registros"}
                         </span>
                       </div>
+
+                      {loadings.peas && (
+                        <p className="planejamento-mensagem">
+                          Carregando os PEAs vinculados a este PEI...
+                        </p>
+                      )}
                       
                       {errors.peas && (
                         <p className="planejamento-mensagem">
