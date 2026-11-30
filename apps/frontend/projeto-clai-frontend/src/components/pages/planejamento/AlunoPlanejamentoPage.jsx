@@ -4,9 +4,67 @@ import AlunoPlanejamento from "./AlunoPlanejamento";
 import { useGetAlunoByMatricula } from "../../../hooks/aluno/useGetAlunoByMatricula";
 import { useGetPlanosAcaoByMatricula } from "../../../hooks/plano-acao/useGetPlanosAcaoByMatricula";
 import { useGetPeisByMatricula } from "../../../hooks/pei/useGetPeisByMatricula";
+import { useGetPeasByMatricula } from "../../../hooks/pea/useGetPeasByMatricula";
 import { useGetEstudosCasoByMatricula } from "../../../hooks/estudo-caso/useGetEstudosCasoByMatricula";
-import { getPeis as getPeisMock } from "../../../services/PeiServiceMock";
-import { getRaiMockStudents } from "../../../services/RaiServiceMock";
+
+function montarPei(pei, peas){
+  const peiObj = {}
+  peiObj.pei = pei
+  peiObj.peas = peas.filter(pea => pea.peiId === pei.id)
+  return peiObj
+}
+
+function checkPendencia(documento, tipoDocumento) {
+  if (documento && documento.length > 0) {
+    if (tipoDocumento === "estudoCaso") {
+      for (const doc of documento) {
+        if (doc.statusEstudoDeCaso === "VALIDO") {
+          return false;
+        }
+      }
+    }
+
+    if (tipoDocumento === "planoAcao") {
+      for (const doc of documento) {
+        if (doc.statusAtivo === true) {
+          return false;
+        }
+      }
+    }
+
+    if (tipoDocumento === "pei") {
+      for (const doc of documento) {
+        if (doc.pei.statusAtivo === true) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+function pendenciasDocumentos(documentos) {
+  const pendenciaDocumentos = {
+    estudoCaso: true,
+    planoAcao: true,
+    pei: true,
+  }
+
+  if (documentos.estudosCaso && documentos.estudosCaso.length > 0) {
+    pendenciaDocumentos.estudoCaso = checkPendencia(documentos.estudosCaso, "estudoCaso");
+  }
+
+  if (documentos.planosAcao && documentos.planosAcao.length > 0) {
+    pendenciaDocumentos.planoAcao = checkPendencia(documentos.planosAcao, "planoAcao");
+  }
+
+  if (documentos.peis && documentos.peis.length > 0) {
+    pendenciaDocumentos.pei = checkPendencia(documentos.peis, "pei");
+  }
+
+  return pendenciaDocumentos;
+}
+
 
 function AlunoPlanejamentoPage() {
   const { matricula } = useParams();
@@ -38,52 +96,30 @@ function AlunoPlanejamentoPage() {
     error: errorPeis,
   } = useGetPeisByMatricula(matricula);
 
-  // Fallback local para visualizar RAIs sem backend;
-  // ao integrar a API, remova este bloco e os imports dos mocks.
-  const alunoMock = getRaiMockStudents().find(
-    (estudante) => String(estudante.alunoMatricula) === String(matricula),
-  );
+  const {
+    data: peasData,
+    isLoading: isLoadingPeas,
+    error: errorPeas,
+  } = useGetPeasByMatricula(matricula, {
+    page: 0,
+    size: 1000,
+    sort: "id,asc",
+  });
 
-  const usarAlunoMock = Boolean(
-    alunoMock && !(aluno?.alunoNome || aluno?.nome),
-  );
-
-  const alunoPlanejamento = usarAlunoMock ? { ...aluno, ...alunoMock } : aluno;
-
-  const peisDaApi = Array.isArray(peisData?.content) ? peisData.content : [];
-
-  const peisMockData = usarAlunoMock
-    ? getPeisMock({
-        page: 0,
-        size: 20,
-        filters: { alunoId: alunoMock.id },
-      })
-    : null;
-
-  const usarPeisMock =
-    usarAlunoMock && peisDaApi.length === 0 && peisMockData?.content.length > 0;
 
   function getDocumentos() {
     const documentos = {};
 
-    const estudosCaso = Array.isArray(estudosCasoData?.content)
-      ? estudosCasoData.content
-      : [];
-
-    const planosAcao = Array.isArray(planosData?.content)
-      ? planosData.content
-      : [];
-
-    const peis = usarPeisMock
-      ? peisMockData.content.map((pei) => ({
-          ...pei,
-          statusAtivo: pei.statusAtivo ?? pei.ativo,
-        }))
-      : peisDaApi;
+    const estudosCaso = Array.isArray(estudosCasoData?.content) ? estudosCasoData.content : [];
+    const planosAcao = Array.isArray(planosData?.content) ? planosData.content : [];
+    const peis = Array.isArray(peisData?.content) ? peisData.content : [];
+    const peas = Array.isArray(peasData?.content) ? peasData.content : [];
 
     documentos.estudosCaso = estudosCaso;
     documentos.planosAcao = planosAcao;
-    documentos.peis = peis;
+    documentos.peis = peis.map((pei) => montarPei(pei, peas));
+
+    console.log("Documentos montados:", documentos);
 
     return documentos;
   }
@@ -91,10 +127,11 @@ function AlunoPlanejamentoPage() {
   function getLoadings() {
     const loadings = {};
 
-    loadings.aluno = isLoadingAluno && !usarAlunoMock;
+    loadings.aluno = isLoadingAluno ;
     loadings.estudosCaso = isLoadingEstudosCaso;
     loadings.planosAcao = isLoadingPlanos;
-    loadings.peis = isLoadingPeis && !usarPeisMock;
+    loadings.peis = isLoadingPeis;
+    loadings.peas = isLoadingPeas;
 
     return loadings;
   }
@@ -120,10 +157,14 @@ function AlunoPlanejamentoPage() {
     const peisErrors =
       errorPeis?.response?.data || errorPeis?.message || errorPeis || null;
 
-    errors.aluno = usarAlunoMock ? null : alunoErrors;
+    const peasErrors =
+      errorPeas?.response?.data || errorPeas?.message || errorPeas || null;
+
+    errors.aluno = alunoErrors;
     errors.estudosCaso = estudoCasoErrors;
     errors.planosAcao = planosAcaoErrors;
-    errors.peis = usarPeisMock ? null : peisErrors;
+    errors.peis = peisErrors;
+    errors.peas = peasErrors;
 
     return errors;
   }
@@ -268,8 +309,9 @@ function AlunoPlanejamentoPage() {
 
   return (
     <AlunoPlanejamento
-      aluno={alunoPlanejamento}
+      aluno={aluno}
       documentos={getDocumentos()}
+      pendenciasDocumentos={pendenciasDocumentos(getDocumentos())}
       errors={getErrors()}
       loadings={getLoadings()}
       onBack={() => navigate("/planejamento/alunos")}

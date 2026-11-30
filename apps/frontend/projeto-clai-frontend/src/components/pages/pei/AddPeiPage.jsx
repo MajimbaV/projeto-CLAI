@@ -29,9 +29,19 @@ export default function AddPeiPage() {
 
   const [formData, setFormData] = useState(VALORES_INICIAIS);
 
-  const caminhoDeVolta = matricula
-    ? `/alunos/${encodeURIComponent(matricula)}`
-    : "/alunos";
+  function voltarAoPlanejamento() {
+    if (location.state?.returnTo) {
+      navigate(location.state.returnTo);
+      return;
+    }
+
+    if (matricula) {
+      navigate(`/planejamento/alunos/${encodeURIComponent(matricula)}`);
+      return;
+    }
+
+    navigate(-1);
+  }
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -48,7 +58,7 @@ export default function AddPeiPage() {
     const payload = mapearParaPeiDTO(formData, aluno.id);
 
     createPei(payload, {
-      onSuccess: () => navigate(caminhoDeVolta),
+      onSuccess: () => voltarAoPlanejamento(),
     });
   }
 
@@ -62,7 +72,7 @@ export default function AddPeiPage() {
       alunoSelecionado={aluno}
       onChange={handleChange}
       onSubmit={handleSubmit}
-      onCancel={() => navigate(caminhoDeVolta)}
+      onCancel={voltarAoPlanejamento}
       isLoading={isPending}
       errors={errorCreate || errorAluno}
     />
