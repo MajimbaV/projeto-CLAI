@@ -764,9 +764,9 @@ function AlunoPlanejamento({
                                             identificadorPea == null ||
                                             pea.somenteVisualizacao
                                           }
-                                          onClick={() =>
+                                          onClick={listaRais.length <= 0 ? () => {
                                             onNovoRai?.(pei, pea, aluno)
-                                          }
+                                          } : () => showErrorToast("Este PEA já possui um RAI cadastrado. Não é possível cadastrar mais de um RAI por PEA.") }
                                         >
                                           <span aria-hidden="true">+</span>
                                           Adicionar RAI
