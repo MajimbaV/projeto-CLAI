@@ -93,13 +93,18 @@ function AlunoPlanejamentoPage() {
     data: planosData,
     isLoading: isLoadingPlanos,
     error: errorPlanos,
-  } = useGetPlanosAcaoByMatricula(matricula);
+  } = useGetPlanosAcaoByMatricula(matricula, {
+    sort: "statusAtivo,desc",
+  });
 
   const {
     data: peisData,
     isLoading: isLoadingPeis,
     error: errorPeis,
-  } = useGetPeisByMatricula(matricula);
+  } = useGetPeisByMatricula(matricula, {
+    sort: "ativo,desc",
+  });
+
 
   const {
     data: peasData,
@@ -134,9 +139,6 @@ function AlunoPlanejamentoPage() {
     documentos.estudosCaso = estudosCaso;
     documentos.planosAcao = planosAcao;
     documentos.peis = peis.map((pei) => montarPei(pei, peas, rais));
-
-    console.log("Documentos montados:", documentos);
-
     return documentos;
   }
 
