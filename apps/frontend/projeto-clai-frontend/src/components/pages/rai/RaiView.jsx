@@ -147,7 +147,7 @@ export default function RaiView({ dados, onEdit }) {
 
   return (
     <div className="rai-view-container">
-      <DadosPeaAssociado dados={dados} />
+      {/* <DadosPeaAssociado dados={dados} /> */}
 
       <SecaoSanfona titulo="1. Aspectos observados" padraoAberto>
         <div className="rai-view-lista-grupos">
