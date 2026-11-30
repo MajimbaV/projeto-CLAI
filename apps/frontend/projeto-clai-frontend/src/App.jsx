@@ -78,8 +78,10 @@ function App() {
           <Route path="planejamento/pei/novo" element={<NewPeiPage />} />
           <Route path="planejamento/alunos/:matricula/pei/novo" element={<AddPeiPage />} />
           <Route path="planejamento/alunos/:matricula/pei/:id/editar" element={<EditPeiPage />} />
+        </Route>
 
-          {/* Rotas do PEA */}
+        <Route element={<ProtectedRoute allowedRoles={["CLAI_ADMIN", "CLAI_USER", "PROFESSOR"]} />}>
+        {/* Rotas do PEA */}
           <Route path="planejamento/alunos/:matricula/pei/:peiId/pea/novo" element={<AddPeaPage />} />
 
           {/* Rotas do RAI */}
