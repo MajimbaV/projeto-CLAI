@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { HiOutlinePencilAlt } from "react-icons/hi";
 
+import { mapearParaRaiForm } from "../../../utils/RaiMapper";
+
 import "./RaiView.css";
 
 function exibir(valor) {
@@ -90,7 +92,7 @@ function DadosPeaAssociado({ dados }) {
   const componenteCurricular =
     pea.componenteCurricular ?? dados.componenteCurricular;
 
-  const periodoLetivo = pea.semestreAno ?? dados.periodoLetivo;
+  const periodoLetivo = pea.semestreAno ?? dados.semestreAno ?? dados.periodoLetivo;
 
   const docente = pea.docente ?? dados.docente;
 
@@ -135,8 +137,10 @@ export default function RaiView({ dados, onEdit }) {
     return <p className="rai-view-vazio">Nenhum dado encontrado.</p>;
   }
 
-  const habilidades = Array.isArray(dados.habilidadesCompetencias)
-    ? dados.habilidadesCompetencias
+  const dadosFormatados = mapearParaRaiForm(dados);
+
+  const habilidades = Array.isArray(dadosFormatados.habilidadesCompetencias)
+    ? dadosFormatados.habilidadesCompetencias
         .map((habilidade, index) => ({ habilidade, index }))
         .filter(({ habilidade }) => possuiDadosHabilidade(habilidade))
     : [];
@@ -149,23 +153,23 @@ export default function RaiView({ dados, onEdit }) {
         <div className="rai-view-lista-grupos">
           <GrupoObservado
             titulo="Relacionamento"
-            selecionados={dados.relacionamento}
-            outro={dados.relacionamentoOutro}
-            comentario={dados.comentarioRelacionamento}
+            selecionados={dadosFormatados.relacionamento}
+            outro={dadosFormatados.relacionamentoOutro}
+            comentario={dadosFormatados.comentarioRelacionamento}
           />
 
           <GrupoObservado
             titulo="Principais habilidades cognitivas"
-            selecionados={dados.habilidadesCognitivas}
-            outro={dados.habilidadesCognitivasOutro}
-            comentario={dados.comentarioHabilidadesCognitivas}
+            selecionados={dadosFormatados.habilidadesCognitivas}
+            outro={dadosFormatados.habilidadesCognitivasOutro}
+            comentario={dadosFormatados.comentarioHabilidadesCognitivas}
           />
 
           <GrupoObservado
             titulo="Principais habilidades socioemocionais"
-            selecionados={dados.habilidadesSocioemocionais}
-            outro={dados.habilidadesSocioemocionaisOutro}
-            comentario={dados.comentarioHabilidadesSocioemocionais}
+            selecionados={dadosFormatados.habilidadesSocioemocionais}
+            outro={dadosFormatados.habilidadesSocioemocionaisOutro}
+            comentario={dadosFormatados.comentarioHabilidadesSocioemocionais}
           />
         </div>
       </SecaoSanfona>
@@ -174,19 +178,19 @@ export default function RaiView({ dados, onEdit }) {
         <div className="rai-view-grid">
           <CampoExibicao
             label="Avanços gerais do(a) estudante no período"
-            valor={dados.avancosGerais}
+            valor={dadosFormatados.avancosGerais}
             largo
           />
 
           <CampoExibicao
             label="Dificuldades de aprendizagem observadas"
-            valor={dados.dificuldadesAprendizagem}
+            valor={dadosFormatados.dificuldadesAprendizagem}
             largo
           />
 
           <CampoExibicao
             label="Fatores externos que influenciam o processo escolar"
-            valor={dados.fatoresExternos}
+            valor={dadosFormatados.fatoresExternos}
             largo
           />
         </div>
@@ -231,7 +235,7 @@ export default function RaiView({ dados, onEdit }) {
         <div className="rai-view-grid">
           <CampoExibicao
             label="Parecer do(a) docente"
-            valor={dados.parecer}
+            valor={dadosFormatados.parecer}
             largo
           />
         </div>
@@ -239,7 +243,7 @@ export default function RaiView({ dados, onEdit }) {
 
       <SecaoSanfona titulo="5. Finalização">
         <div className="rai-view-grid">
-          <CampoExibicao label="Data" valor={formatarData(dados.data)} />
+          <CampoExibicao label="Data" valor={formatarData(dadosFormatados.data)} />
         </div>
       </SecaoSanfona>
 
@@ -248,7 +252,7 @@ export default function RaiView({ dados, onEdit }) {
           <button
             type="button"
             className="rai-view-btn-editar"
-            onClick={() => onEdit(dados)}
+            onClick={() => onEdit(dadosFormatados)}
           >
             <HiOutlinePencilAlt className="action-icon" />
             <span>Editar este RAI</span>
