@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.ifpb.edu.br.clai.dto.rai.request.RaiRequestDto;
 import com.ifpb.edu.br.clai.dto.rai.response.RaiResponseDto;
@@ -36,16 +37,27 @@ public class RaiService {
     private final RaiRepository raiRepository;
     private final PeaService peaService;
     private final AlunoService alunoService;
+    private final AuthorizationService authorizationService;
 
     public RaiService(RaiRepository raiRepository, PeaService peaService, AlunoService alunoService) {
         this.raiRepository = raiRepository;
         this.peaService = peaService;
         this.alunoService = alunoService;
+        this.authorizationService = null;
+    }
+
+    @Autowired
+    public RaiService(RaiRepository raiRepository, PeaService peaService, AlunoService alunoService,
+            AuthorizationService authorizationService) {
+        this.raiRepository = raiRepository;
+        this.peaService = peaService;
+        this.alunoService = alunoService;
+        this.authorizationService = authorizationService;
     }
 
     public Rai buscarOuFalhar(UUID id) {
         return raiRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("RAI não encontrado com o ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("RAI não encontrado com o ID: " + id));
     }
 
     @Transactional(readOnly = true)
@@ -54,16 +66,30 @@ public class RaiService {
             String matriculaAluno,
             UUID peaId,
             UUID peiId,
-            Pageable pageable
-    ) {
+            Pageable pageable) {
         Specification<Rai> specification = RaiSpecification.comFiltros(nomeAluno, matriculaAluno, peaId, peiId);
+        if (authorizationService != null && authorizationService.isProfessor()) {
+            UUID userId = authorizationService.getCurrentUser().getId();
+            specification = specification.and((root, query, cb) -> cb.equal(root.join("createdBy").get("id"), userId));
+        }
         return raiRepository.findAll(specification, pageable)
                 .map(RaiMapper::entityToResponse);
     }
 
     @Transactional(readOnly = true)
     public RaiResponseDto getRaiById(UUID id) {
-        return RaiMapper.entityToResponse(buscarOuFalhar(id));
+        Rai rai = buscarOuFalhar(id);
+        validarOwnership(rai);
+        return RaiMapper.entityToResponse(rai);
+    }
+
+    private void validarOwnership(Rai rai) {
+        if (authorizationService != null && authorizationService.isProfessor()) {
+            UUID userId = authorizationService.getCurrentUser().getId();
+            if (rai.getCreatedBy() == null || !userId.equals(rai.getCreatedBy().getId())) {
+                throw new ResourceNotFoundException("RAI não encontrado");
+            }
+        }
     }
 
     private void validarCamposCondicionais(RaiRequestDto request) {
@@ -75,34 +101,37 @@ public class RaiService {
 
         if (request.relacionamento() != null) {
             boolean marcouOutros = request.relacionamento().tipos() != null
-                && request.relacionamento().tipos().contains(TipoRelacionamento.OUTROS);
+                    && request.relacionamento().tipos().contains(TipoRelacionamento.OUTROS);
             boolean preencheuOutros = request.relacionamento().outros() != null
-                && !request.relacionamento().outros().isBlank();
+                    && !request.relacionamento().outros().isBlank();
 
             if (marcouOutros && !preencheuOutros) {
-                errors.put("relacionamento.outros", "A descrição de outros deve ser informada quando 'OUTROS' for selecionado.");
+                errors.put("relacionamento.outros",
+                        "A descrição de outros deve ser informada quando 'OUTROS' for selecionado.");
             }
         }
 
         if (request.habilidadesCognitivas() != null) {
             boolean marcouOutros = request.habilidadesCognitivas().tipos() != null
-                && request.habilidadesCognitivas().tipos().contains(TipoHabilidadeCognitiva.OUTROS);
+                    && request.habilidadesCognitivas().tipos().contains(TipoHabilidadeCognitiva.OUTROS);
             boolean preencheuOutros = request.habilidadesCognitivas().outros() != null
-                && !request.habilidadesCognitivas().outros().isBlank();
+                    && !request.habilidadesCognitivas().outros().isBlank();
 
             if (marcouOutros && !preencheuOutros) {
-                errors.put("habilidadesCognitivas.outros", "A descrição de outros deve ser informada quando 'OUTROS' for selecionado.");
+                errors.put("habilidadesCognitivas.outros",
+                        "A descrição de outros deve ser informada quando 'OUTROS' for selecionado.");
             }
         }
 
         if (request.habilidadesSocioemocionais() != null) {
             boolean marcouOutros = request.habilidadesSocioemocionais().tipos() != null
-                && request.habilidadesSocioemocionais().tipos().contains(TipoHabilidadeSocioemocional.OUTROS);
+                    && request.habilidadesSocioemocionais().tipos().contains(TipoHabilidadeSocioemocional.OUTROS);
             boolean preencheuOutros = request.habilidadesSocioemocionais().outros() != null
-                && !request.habilidadesSocioemocionais().outros().isBlank();
+                    && !request.habilidadesSocioemocionais().outros().isBlank();
 
             if (marcouOutros && !preencheuOutros) {
-                errors.put("habilidadesSocioemocionais.outros", "A descrição de outros deve ser informada quando 'OUTROS' for selecionado.");
+                errors.put("habilidadesSocioemocionais.outros",
+                        "A descrição de outros deve ser informada quando 'OUTROS' for selecionado.");
             }
         }
 
@@ -113,13 +142,15 @@ public class RaiService {
 
     private void validarAlunoAtivo(Aluno aluno, String operacao) {
         if (Boolean.FALSE.equals(aluno.getStatusAtivo())) {
-            throw new BusinessRuleException("Não é possível " + operacao + " porque o aluno encontra-se inativo (arquivado).");
+            throw new BusinessRuleException(
+                    "Não é possível " + operacao + " porque o aluno encontra-se inativo (arquivado).");
         }
     }
 
     private void validarPeaAtivo(Pea pea, String operacao) {
         if (Boolean.FALSE.equals(pea.getStatus())) {
-            throw new BusinessRuleException("Não é possível " + operacao + " porque o PEA encontra-se inativo (arquivado).");
+            throw new BusinessRuleException(
+                    "Não é possível " + operacao + " porque o PEA encontra-se inativo (arquivado).");
         }
     }
 
@@ -148,6 +179,9 @@ public class RaiService {
 
         Aluno aluno = alunoService.buscarOuFalhar(request.alunoId());
         Pea pea = peaService.buscarOuFalhar(request.peaId());
+        if (authorizationService != null && authorizationService.isProfessor()) {
+            peaService.validarOwnership(pea);
+        }
 
         validarRegrasDominio(aluno, pea);
 
@@ -156,13 +190,73 @@ public class RaiService {
 
         if (request.habilidadesDesenvolvidas() != null && !request.habilidadesDesenvolvidas().isEmpty()) {
             List<RaiHabilidadeDesenvolvida> habilidades = request.habilidadesDesenvolvidas().stream()
-                .map(dto -> RaiMapper.toHabilidadeEntity(dto, rai))
-                .collect(Collectors.toCollection(ArrayList::new));
+                    .map(dto -> RaiMapper.toHabilidadeEntity(dto, rai))
+                    .collect(Collectors.toCollection(ArrayList::new));
             rai.setHabilidadesDesenvolvidas(habilidades);
         }
 
         Rai raiSalvo = raiRepository.save(rai);
 
         return RaiMapper.entityToResponse(raiSalvo);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public RaiResponseDto updateRai(UUID id, RaiRequestDto request) {
+        validarCamposCondicionais(request);
+        Rai rai = raiRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("RAI não encontrado com o ID: " + id));
+        validarOwnership(rai);
+
+        Aluno aluno = alunoService.buscarOuFalhar(request.alunoId());
+        Pea pea = peaService.buscarOuFalhar(request.peaId());
+        if (authorizationService != null && authorizationService.isProfessor()) {
+            peaService.validarOwnership(pea);
+        }
+        validarAlunoAtivo(aluno, "atualizar um RAI");
+        validarPeaAtivo(pea, "atualizar um RAI");
+        validarVinculoAlunoPea(aluno, pea);
+        if (!request.peaId().equals(rai.getPea().getId())
+                && raiRepository.existsByPeaIdAndIdNot(request.peaId(), id)) {
+            throw new BusinessRuleException("Já existe um RAI cadastrado para o PEA informado.");
+        }
+
+        Rai atualizado = RaiMapper.requestToEntity(request, aluno, pea);
+        atualizado.setId(rai.getId());
+        atualizado.setStatusAtivo(true);
+
+        if (request.habilidadesDesenvolvidas() != null) {
+            List<RaiHabilidadeDesenvolvida> habilidades = request.habilidadesDesenvolvidas().stream()
+                    .map(dto -> RaiMapper.toHabilidadeEntity(dto, atualizado))
+                    .collect(Collectors.toCollection(ArrayList::new));
+            atualizado.setHabilidadesDesenvolvidas(habilidades);
+        }
+
+        atualizado.setCreatedBy(rai.getCreatedBy());
+        atualizado.setCreatedAt(rai.getCreatedAt());
+        Rai salvo = raiRepository.save(atualizado);
+        return RaiMapper.entityToResponse(salvo);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteRai(UUID id) {
+        Rai rai = raiRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("RAI não encontrado com o ID: " + id));
+        validarOwnership(rai);
+        rai.setStatusAtivo(false);
+        raiRepository.save(rai);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public RaiResponseDto reativarRai(UUID id) {
+        Rai rai = raiRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("RAI não encontrado com o ID: " + id));
+        validarOwnership(rai);
+
+        if (rai.isStatusAtivo()) {
+            throw new BusinessRuleException("Não é possível reativar um RAI que já está ativo.");
+        }
+
+        rai.setStatusAtivo(true);
+        return RaiMapper.entityToResponse(raiRepository.save(rai));
     }
 }
