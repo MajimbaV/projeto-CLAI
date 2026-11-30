@@ -7,18 +7,36 @@ import { useGetPeisByMatricula } from "../../../hooks/pei/useGetPeisByMatricula"
 import { useGetPeasByMatricula } from "../../../hooks/pea/useGetPeasByMatricula";
 import { useGetEstudosCasoByMatricula } from "../../../hooks/estudo-caso/useGetEstudosCasoByMatricula";
 
-function associarPeis(pei, peas){
+function montarPei(pei, peas){
   const peiObj = {}
   peiObj.pei = pei
   peiObj.peas = peas.filter(pea => pea.peiId === pei.id)
   return peiObj
 }
 
-function checkPendencia(documento) {
+function checkPendencia(documento, tipoDocumento) {
   if (documento && documento.length > 0) {
-    for (const doc of documento) {
-      if (doc.statusAtivo === true || doc.pei.statusAtivo === true || doc.statusEstudoDeCaso === "VALIDO") {
-        return false;
+    if (tipoDocumento === "estudoCaso") {
+      for (const doc of documento) {
+        if (doc.statusEstudoDeCaso === "VALIDO") {
+          return false;
+        }
+      }
+    }
+
+    if (tipoDocumento === "planoAcao") {
+      for (const doc of documento) {
+        if (doc.statusAtivo === true) {
+          return false;
+        }
+      }
+    }
+
+    if (tipoDocumento === "pei") {
+      for (const doc of documento) {
+        if (doc.pei.statusAtivo === true) {
+          return false;
+        }
       }
     }
   }
@@ -33,15 +51,15 @@ function pendenciasDocumentos(documentos) {
   }
 
   if (documentos.estudosCaso && documentos.estudosCaso.length > 0) {
-    pendenciaDocumentos.estudoCaso = checkPendencia(documentos.estudosCaso);
+    pendenciaDocumentos.estudoCaso = checkPendencia(documentos.estudosCaso, "estudoCaso");
   }
 
   if (documentos.planosAcao && documentos.planosAcao.length > 0) {
-    pendenciaDocumentos.planoAcao = checkPendencia(documentos.planosAcao);
+    pendenciaDocumentos.planoAcao = checkPendencia(documentos.planosAcao, "planoAcao");
   }
 
   if (documentos.peis && documentos.peis.length > 0) {
-    pendenciaDocumentos.pei = checkPendencia(documentos.peis);
+    pendenciaDocumentos.pei = checkPendencia(documentos.peis, "pei");
   }
 
   return pendenciaDocumentos;
@@ -99,8 +117,10 @@ function AlunoPlanejamentoPage() {
 
     documentos.estudosCaso = estudosCaso;
     documentos.planosAcao = planosAcao;
-    documentos.peis = peis.map((pei) => associarPeis(pei, peas));
-    
+    documentos.peis = peis.map((pei) => montarPei(pei, peas));
+
+    console.log("Documentos montados:", documentos);
+
     return documentos;
   }
 
