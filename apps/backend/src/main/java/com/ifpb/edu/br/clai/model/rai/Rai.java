@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.ifpb.edu.br.clai.model.aluno.Aluno;
+import com.ifpb.edu.br.clai.model.Auditable;
 import com.ifpb.edu.br.clai.model.pea.Pea;
 
 import jakarta.persistence.CascadeType;
@@ -30,7 +31,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity
 @Table(name = "rai")
-public class Rai {
+public class Rai extends Auditable {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "rai_id")

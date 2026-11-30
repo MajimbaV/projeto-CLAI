@@ -17,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.UUID;
 
@@ -27,11 +28,22 @@ public class PeaService {
         private final PeaRepository peaRepository;
         private final PeiRepository peiRepository;
         private final AlunoService alunoService;
+        private final AuthorizationService authorizationService;
 
         public PeaService(PeaRepository peaRepository, PeiRepository peiRepository, AlunoService alunoService) {
             this.peaRepository = peaRepository;
             this.peiRepository = peiRepository;
             this.alunoService = alunoService;
+            this.authorizationService = null;
+        }
+
+        @Autowired
+        public PeaService(PeaRepository peaRepository, PeiRepository peiRepository, AlunoService alunoService,
+                          AuthorizationService authorizationService) {
+            this.peaRepository = peaRepository;
+            this.peiRepository = peiRepository;
+            this.alunoService = alunoService;
+            this.authorizationService = authorizationService;
         }
 
         public Pea buscarOuFalhar(UUID id) {
@@ -59,6 +71,11 @@ public class PeaService {
                     peiId,
                     statusAtivo
             );
+            if (authorizationService != null && authorizationService.isProfessor()) {
+                UUID userId = authorizationService.getCurrentUser().getId();
+                spec = spec.and((root, query, cb) ->
+                        cb.equal(root.join("createdBy").get("id"), userId));
+            }
 
             return peaRepository.findAll(spec, pageable)
                     .map(PeaMapper::entityToResponse);
@@ -66,7 +83,17 @@ public class PeaService {
 
         public PeaResponseDto getPeaById(UUID id) {
             Pea pea = buscarOuFalhar(id);
+            validarOwnership(pea);
             return PeaMapper.entityToResponse(pea);
+        }
+
+        public void validarOwnership(Pea pea) {
+            if (authorizationService != null && authorizationService.isProfessor()) {
+                UUID userId = authorizationService.getCurrentUser().getId();
+                if (pea.getCreatedBy() == null || !userId.equals(pea.getCreatedBy().getId())) {
+                    throw new ResourceNotFoundException("PEA não encontrado");
+                }
+            }
         }
 
         private void validarPeaAtivo(Pea pea, String operacao) {
@@ -125,5 +152,41 @@ public class PeaService {
             Pea peaGuardado = peaRepository.save(pea);
 
             return PeaMapper.entityToResponse(peaGuardado);
+        }
+
+        @Transactional(rollbackFor = Exception.class)
+        public PeaResponseDto updatePea(UUID id, PeaRequestDto request) {
+            Pea pea = buscarOuFalhar(id);
+            validarOwnership(pea);
+
+            Aluno aluno = alunoService.buscarOuFalhar(request.alunoId());
+            Pei pei = buscarPeiOuFalhar(request.peiId());
+            validarRegrasDominio(aluno, pei);
+
+            pea.setAluno(aluno);
+            pea.setPei(pei);
+            pea.setComponenteCurricular(request.componenteCurricular());
+            pea.setSemestreAno(request.semestreAno());
+            pea.setDocente(request.docente());
+            pea.setObjetivoGeral(request.objetivoGeral());
+            pea.setObjetivosEspecificos(request.objetivosEspecificos());
+            pea.setConteudosProgramaticos(request.conteudosProgramaticos());
+            pea.setMetodologia(request.metodologia());
+            pea.setAvaliacao(request.avaliacao());
+            pea.setBibliografiaBasica(request.bibliografiaBasica());
+            pea.setBibliografiaComplementar(request.bibliografiaComplementar());
+            if (request.status() != null) {
+                pea.setStatus(request.status());
+            }
+
+            return PeaMapper.entityToResponse(peaRepository.save(pea));
+        }
+
+        @Transactional(rollbackFor = Exception.class)
+        public void deletePea(UUID id) {
+            Pea pea = buscarOuFalhar(id);
+            validarOwnership(pea);
+            pea.setStatus(false);
+            peaRepository.save(pea);
         }
     }

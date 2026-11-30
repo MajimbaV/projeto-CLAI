@@ -25,6 +25,9 @@ import com.ifpb.edu.br.clai.dto.pea.PeaResponseDto;
 import com.ifpb.edu.br.clai.service.PeaService;
 
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 @RestController
 @RequestMapping("/peas")
@@ -37,6 +40,7 @@ public class PeaController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER','PROFESSOR')")
     public ResponseEntity<PeaResponseDto> createPea(@Valid @RequestBody PeaRequestDto request) {
         PeaResponseDto response = peaService.createPea(request);
 
@@ -50,6 +54,7 @@ public class PeaController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER','PROFESSOR','USER_GERAL')")
     public ResponseEntity<Page<PeaResponseDto>> getAllPeas(
             @RequestParam(required = false)
             @Size(min = 3, message = "A busca por nome deve conter no mínimo 3 caracteres")
@@ -74,7 +79,23 @@ public class PeaController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER','PROFESSOR','USER_GERAL')")
     public ResponseEntity<PeaResponseDto> getPeaById(@PathVariable("id") UUID id) {
         return ResponseEntity.ok(peaService.getPeaById(id));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER','PROFESSOR')")
+    public ResponseEntity<PeaResponseDto> updatePea(
+            @PathVariable("id") UUID id,
+            @Valid @RequestBody PeaRequestDto request) {
+        return ResponseEntity.ok(peaService.updatePea(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','PROFESSOR')")
+    public ResponseEntity<Void> deletePea(@PathVariable("id") UUID id) {
+        peaService.deletePea(id);
+        return ResponseEntity.noContent().build();
     }
 }

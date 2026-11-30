@@ -58,6 +58,7 @@ public class TokenService {
                 .subject(usuario.getEmail())                  // "sub": "maria@gmail.com"
                 .issuedAt(now)                                // "iat"
                 .expiresAt(now.plus(accessTokenExpiration))   // "exp"
+                .claim("user_id", usuario.getId().toString())
                 .claim("roles", usuario.getRoleNames())          // "roles": ["USER"]
                 .build();
         String token = jwtEncoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
