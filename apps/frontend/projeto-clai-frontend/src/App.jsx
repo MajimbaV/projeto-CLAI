@@ -1,7 +1,8 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 
 import MainLayout from "./components/layouts/MainLayout";
 
+import HomePage from "./components/pages/home/HomePage";
 import Alunos from "./components/pages/alunolist/Alunos";
 import CreateAlunoPage from "./components/pages/alunoform/CreateAlunoPage";
 import EditAlunoPage from "./components/pages/alunoform/EditAlunoPage";
@@ -38,7 +39,7 @@ function App() {
       <Route path="/login" element={<LoginPage />} />
 
       <Route path="/" element={<MainLayout />}>
-        <Route index element={<Navigate to="/alunos" replace />} />
+        <Route index element={<HomePage />} />
 
         {/* Rotas de alunos */}
         <Route path="alunos" element={<Alunos />} />

@@ -2,11 +2,14 @@ import Sidebar from "../sidebar/Sidebar";
 import "./MainLayout.css";
 import BellImg from "../../assets/Bell.png";
 import DividerImg from "../../assets/Divider.png";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 
 function MainLayout() {
+  const { pathname } = useLocation();
+  const isHomePage = pathname === "/";
+
   return (
-    <div className="main-layout">
+    <div className={`main-layout${isHomePage ? " main-layout--home" : ""}`}>
       <Sidebar />
       <div className="main-wrapper">
         <header className="main-header">
