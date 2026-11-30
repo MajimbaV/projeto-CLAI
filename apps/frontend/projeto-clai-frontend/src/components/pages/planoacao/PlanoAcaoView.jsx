@@ -1,4 +1,5 @@
 import EditImg from "../../../assets/Edit.png";
+import { Can } from "../../auth/Can";
 import "./PlanoAcaoView.css";
 
 const CAMPOS_CLINICOS = [
@@ -225,16 +226,18 @@ function PlanoAcaoView({ plano, onEdit }) {
 
       {/* Ação de Edição no rodapé do componente (opcional) */}
       {onEdit && typeof onEdit === "function" && (
-        <div className="plano-acao-view-rodape">
-          <button
-            type="button"
-            className="plano-acao-view-btn-editar"
-            onClick={() => onEdit(plano)}
-          >
-            <img src={EditImg} alt="" />
-            <span>Editar este Plano de Ação</span>
-          </button>
-        </div>
+        <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
+          <div className="plano-acao-view-rodape">
+            <button
+              type="button"
+              className="plano-acao-view-btn-editar"
+              onClick={() => onEdit(plano)}
+            >
+              <img src={EditImg} alt="" />
+              <span>Editar este Plano de Ação</span>
+            </button>
+          </div>
+        </Can>
       )}
     </div>
   );
