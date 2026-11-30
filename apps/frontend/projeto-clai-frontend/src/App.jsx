@@ -30,10 +30,13 @@ import CursoViewPage from "./components/pages/dadosacademicos/CursoViewPage";
 
 import CreateCursoPage from "./components/pages/cursoform/CreateCursoPage";
 import EditCursoPage from "./components/pages/cursoform/EditCursoPage";
+import LoginPage from "./components/pages/login/LoginPage";
 
 function App() {
   return (
     <Routes>
+      <Route path="/login" element={<LoginPage />} />
+
       <Route path="/" element={<MainLayout />}>
         <Route index element={<Navigate to="/alunos" replace />} />
 
