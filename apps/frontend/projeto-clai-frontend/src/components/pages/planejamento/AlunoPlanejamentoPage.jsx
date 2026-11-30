@@ -5,12 +5,17 @@ import { useGetAlunoByMatricula } from "../../../hooks/aluno/useGetAlunoByMatric
 import { useGetPlanosAcaoByMatricula } from "../../../hooks/plano-acao/useGetPlanosAcaoByMatricula";
 import { useGetPeisByMatricula } from "../../../hooks/pei/useGetPeisByMatricula";
 import { useGetPeasByMatricula } from "../../../hooks/pea/useGetPeasByMatricula";
+import { useGetRaisByMatricula } from "../../../hooks/rai/useGetRaisByMatricula";
 import { useGetEstudosCasoByMatricula } from "../../../hooks/estudo-caso/useGetEstudosCasoByMatricula";
 
-function associarPeis(pei, peas){
+
+function montarPei(pei, peas, rais) {
   const peiObj = {}
   peiObj.pei = pei
   peiObj.peas = peas.filter(pea => pea.peiId === pei.id)
+  peiObj.peas.forEach(pea => {
+    pea.rais = rais.filter(rai => rai.peaId === pea.id)
+  })
   return peiObj
 }
 
@@ -88,6 +93,16 @@ function AlunoPlanejamentoPage() {
     sort: "id,asc",
   });
 
+  const {
+    data: raisData,
+    isLoading: isLoadingRais,
+    error: errorRais,
+  } = useGetRaisByMatricula(matricula, {
+    page: 0,
+    size: 20,
+    sort: "id,asc",
+  });
+
 
   function getDocumentos() {
     const documentos = {};
@@ -96,10 +111,11 @@ function AlunoPlanejamentoPage() {
     const planosAcao = Array.isArray(planosData?.content) ? planosData.content : [];
     const peis = Array.isArray(peisData?.content) ? peisData.content : [];
     const peas = Array.isArray(peasData?.content) ? peasData.content : [];
+    const rais = Array.isArray(raisData?.content) ? raisData.content : [];
 
     documentos.estudosCaso = estudosCaso;
     documentos.planosAcao = planosAcao;
-    documentos.peis = peis.map((pei) => associarPeis(pei, peas));
+    documentos.peis = peis.map((pei) => montarPei(pei, peas, rais));
     
     return documentos;
   }
@@ -112,6 +128,7 @@ function AlunoPlanejamentoPage() {
     loadings.planosAcao = isLoadingPlanos;
     loadings.peis = isLoadingPeis;
     loadings.peas = isLoadingPeas;
+    loadings.rais = isLoadingRais;
 
     return loadings;
   }
@@ -122,17 +139,10 @@ function AlunoPlanejamentoPage() {
     const alunoErrors =
       errorAluno?.response?.data || errorAluno?.message || errorAluno || null;
 
-    const estudoCasoErrors =
-      errorEstudosCaso?.response?.data ||
-      errorEstudosCaso?.message ||
-      errorEstudosCaso ||
-      null;
+    const estudoCasoErrors = errorEstudosCaso?.response?.data || errorEstudosCaso?.message || errorEstudosCaso || null;
 
     const planosAcaoErrors =
-      errorPlanos?.response?.data ||
-      errorPlanos?.message ||
-      errorPlanos ||
-      null;
+    errorPlanos?.response?.data || errorPlanos?.message || errorPlanos || null;
 
     const peisErrors =
       errorPeis?.response?.data || errorPeis?.message || errorPeis || null;
@@ -140,11 +150,15 @@ function AlunoPlanejamentoPage() {
     const peasErrors =
       errorPeas?.response?.data || errorPeas?.message || errorPeas || null;
 
+    const raisErrors =
+      errorRais?.response?.data || errorRais?.message || errorRais || null;
+
     errors.aluno = alunoErrors;
     errors.estudosCaso = estudoCasoErrors;
     errors.planosAcao = planosAcaoErrors;
     errors.peis = peisErrors;
     errors.peas = peasErrors;
+    errors.rais = raisErrors;
 
     return errors;
   }

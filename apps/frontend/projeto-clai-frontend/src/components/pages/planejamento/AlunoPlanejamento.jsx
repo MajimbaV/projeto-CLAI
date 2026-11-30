@@ -6,7 +6,6 @@ import EstudoCasoView from "../estudodecaso/EstudoCasoView";
 import PeiView from "../pei/PeiView";
 import PeaView from "../pea/PeaView";
 import RaiView from "../rai/RaiView";
-import { getRais } from "../../../services/RaiServiceMock";
 import { useToast } from "../../../hooks/useToast";
 import "./AlunoPlanejamento.css";
 
@@ -583,14 +582,7 @@ function AlunoPlanejamento({
                             const painelPeaId = `pea-${idPea}`;
 
                             // Busca somente os RAIs associados ao PEA atual.
-                            const listaRais =
-                              identificadorPea != null
-                                ? (getRais({
-                                    page: 0,
-                                    size: 100,
-                                    filters: { peaId: identificadorPea },
-                                  })?.content ?? [])
-                                : [];
+                            const listaRais = pea.rais ?? [];
 
                             return (
                               <article
