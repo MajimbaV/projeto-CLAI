@@ -1,22 +1,32 @@
 import api from './api';
 
-export async function postCurso(data) {
-    const response = await api.post('/cursos', data);
-    return response.data;
+const FILTER_KEYS = [
+    'nomeCurso',
+    'modalidade',
+    'nivelEnsino',
+    'turno',
+    'statusAtivo',
+];
+
+function normalizeFilters(filters = {}) {
+    return FILTER_KEYS.reduce((params, key) => {
+        const value = filters[key];
+
+        if (value !== '' && value !== null && value !== undefined) {
+            params[key] = value;
+        }
+
+        return params;
+    }, {});
 }
 
-export async function getCursos({page = 0, size = 10, sort = 'cursoNome,asc', filters} = {}) {
-    for (const key in filters) {
-        if (filters[key] === "" || filters[key] === null || filters[key] === undefined) {
-            delete filters[key];
-        }
-    }
+export async function getCursos({ page = 0, size = 10, sort = 'nomeCurso,asc', filters = {} } = {}) {
     const response = await api.get('/cursos', {
         params: {
             page,
             size,
             sort,
-            ...filters
+            ...normalizeFilters(filters),
         }
     });
     return response.data;
@@ -29,6 +39,11 @@ export async function getCursoById(id) {
 
 export async function getCursoBySigla(sigla) {
     const response = await api.get(`/cursos/sigla/${sigla}`);
+    return response.data;
+}
+
+export async function postCurso(data) {
+    const response = await api.post('/cursos', data);
     return response.data;
 }
 
