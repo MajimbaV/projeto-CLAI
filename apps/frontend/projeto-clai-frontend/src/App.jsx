@@ -33,6 +33,8 @@ import CursoViewPage from "./components/pages/dadosacademicos/CursoViewPage";
 import CreateCursoPage from "./components/pages/cursoform/CreateCursoPage";
 import EditCursoPage from "./components/pages/cursoform/EditCursoPage";
 import LoginPage from "./components/pages/login/LoginPage";
+import GestaoAcessoPage from "./components/pages/usuariolist/GestaoAcessoPage";
+import CreateUsuarioPage from "./components/pages/usuarioform/CreateUsuarioPage";
 
 function App() {
   return (
@@ -96,6 +98,12 @@ function App() {
           <Route path="dados-academicos/cursos/novo" element={<CreateCursoPage />} />
           <Route path="dados-academicos/cursos/:id/editar" element={<EditCursoPage />} />
           <Route path="dados-academicos/cursos/:id" element={<CursoViewPage />} />
+        </Route>
+
+        {/* Gestão de Acesso - Usuários */}
+        <Route element={<ProtectedRoute allowedRoles={["CLAI_ADMIN"]} />}>
+          <Route path="usuarios" element={<GestaoAcessoPage />} />
+          <Route path="usuarios/novo" element={<CreateUsuarioPage />} />
         </Route>
 
       </Route>

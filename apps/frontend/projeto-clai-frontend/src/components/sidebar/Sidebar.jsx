@@ -7,6 +7,7 @@ import {
   HiOutlineUsers,
   HiOutlineClipboardList,
   HiOutlineAcademicCap,
+  HiOutlineUserGroup,
   HiOutlineHome
 } from "react-icons/hi";
 import IFPBlogo from "../../assets/IFPBlogo.png";
@@ -119,6 +120,22 @@ function Sidebar({ isCollapsed: controlledCollapsed, onToggleCollapse }) {
                   aria-hidden="true"
                 />
                 {!isCollapsed && <span>Dados Acadêmicos</span>}
+              </NavLink>
+            </Can>
+          </li>
+          <li>
+            <Can roles={['CLAI_ADMIN']}>
+              <NavLink
+                to="/usuarios"
+                className={getSidebarLinkClassName}
+                title="Gestão de Acesso"
+              >
+                <HiOutlineUserGroup
+                  className="sidebar-icon"
+                  size={18}
+                  aria-hidden="true"
+                />
+                {!isCollapsed && <span>Gestão de Acesso</span>}
               </NavLink>
             </Can>
           </li>
