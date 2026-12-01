@@ -1,23 +1,15 @@
-import { useState } from "react";
-
 import CursoForm from "./CursoForm";
-import { postCurso } from "../../../services/CursoServiceMock";
+import { useCreateCurso } from "../../../hooks/curso/useCreateCurso";
 
 function CreateCursoPage() {
-  const [isPending, setIsPending] = useState(false);
-
-  async function handleSubmit(data) {
-    setIsPending(true);
-
-    try {
-      await postCurso(data);
-    } finally {
-      setIsPending(false);
-    }
-  }
+  const { mutateAsync: createCurso, isPending } = useCreateCurso();
 
   return (
-    <CursoForm onSubmit={handleSubmit} isPending={isPending} mode="create" />
+    <CursoForm
+      onSubmit={createCurso}
+      isPending={isPending}
+      mode="create"
+    />
   );
 }
 

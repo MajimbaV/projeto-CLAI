@@ -3,6 +3,10 @@ import { useNavigate } from "react-router-dom";
 
 import "./CursoForm.css";
 import { useToast } from "../../../hooks/useToast";
+import {
+  getApiErrorMessage,
+  getInvalidFields,
+} from "../../../utils/apiErrors";
 
 const TEXTOS_POR_MODO = {
   create: {
@@ -211,27 +215,13 @@ function CursoForm({
   }
 
   function obterErrosApi(erro) {
-    return (
-      erro?.validationErrors ||
-      erro?.response?.data?.invalidFields ||
-      erro?.response?.data?.errors ||
-      {}
-    );
+    return erro?.validationErrors || getInvalidFields(erro);
   }
 
   function obterMensagemErro(erro) {
-    const errorResponse = erro?.response?.data || {};
-
-    if (erro?.response?.status === 404) {
-      return "Curso não encontrado.";
-    }
-
-    return (
-      errorResponse.detail ||
-      errorResponse.message ||
-      erro?.message ||
-      "Ocorreu um erro inesperado ao salvar os dados."
-    );
+    return getApiErrorMessage(erro, {
+      fallback: "Ocorreu um erro inesperado ao salvar os dados.",
+    });
   }
 
   async function handleSubmit(e) {

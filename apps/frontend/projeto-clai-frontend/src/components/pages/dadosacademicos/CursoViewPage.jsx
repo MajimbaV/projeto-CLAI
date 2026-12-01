@@ -1,24 +1,32 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import CursoView from "./CursoView";
 
+import { useGetCursoById } from "../../../hooks/curso/useGetCursoById";
+import { useDeleteCurso } from "../../../hooks/curso/useDeleteCurso";
+import { useAtivarCurso } from "../../../hooks/curso/useAtivarCurso";
+import { useToast } from "../../../hooks/useToast";
 import {
-  getCursoById,
-  deleteCurso,
-  ativarCurso,
-} from "../../../services/CursoServiceMock";
+  getApiErrorMessage,
+  getHttpStatus,
+} from "../../../utils/apiErrors";
 
 import { ConfirmModal } from "../../modal/confirmationDialog/ConfirmModal";
-import { useToast } from "../../../hooks/useToast";
 
 function CursoViewPage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [curso, setCurso] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const {
+    data: curso,
+    isLoading,
+    error,
+    refetch,
+  } = useGetCursoById(id);
+
+  const { mutateAsync: deleteCurso } = useDeleteCurso();
+  const { mutateAsync: ativarCurso } = useAtivarCurso();
 
   const [modalAberto, setModalAberto] = useState(false);
   const [cursoSelecionado, setCursoSelecionado] = useState(null);
@@ -28,45 +36,14 @@ function CursoViewPage() {
 
   const { success: showSuccessToast, error: showErrorToast } = useToast();
 
-  useEffect(() => {
-    let componenteAtivo = true;
-
-    async function carregarCurso() {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const resultado = await getCursoById(id);
-
-        if (componenteAtivo) {
-          setCurso(resultado);
-        }
-      } catch (erro) {
-        if (componenteAtivo) {
-          setError(erro);
-        }
-      } finally {
-        if (componenteAtivo) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    carregarCurso();
-
-    return () => {
-      componenteAtivo = false;
-    };
-  }, [id]);
-
-  function handleSolicitarDesativacao(curso) {
-    setCursoSelecionado(curso);
+  function handleSolicitarDesativacao(cursoSelecionado) {
+    setCursoSelecionado(cursoSelecionado);
     setAcaoSelecionada("desativar");
     setModalAberto(true);
   }
 
-  function handleSolicitarAtivacao(curso) {
-    setCursoSelecionado(curso);
+  function handleSolicitarAtivacao(cursoSelecionado) {
+    setCursoSelecionado(cursoSelecionado);
     setAcaoSelecionada("ativar");
     setModalAberto(true);
   }
@@ -81,11 +58,9 @@ function CursoViewPage() {
     try {
       if (acaoSelecionada === "desativar") {
         await deleteCurso(cursoSelecionado.id);
-
         showSuccessToast("Curso desativado com sucesso!");
       } else if (acaoSelecionada === "ativar") {
         await ativarCurso(cursoSelecionado.id);
-
         showSuccessToast("Curso ativado com sucesso!");
       }
 
@@ -98,9 +73,9 @@ function CursoViewPage() {
       showErrorToast(
         `Erro ao ${
           acaoSelecionada === "desativar" ? "desativar" : "ativar"
-        } o curso: ${
-          erro.response?.data?.detail || erro.message || "Erro desconhecido"
-        }`,
+        } o curso: ${getApiErrorMessage(erro, {
+          fallback: "Erro desconhecido.",
+        })}`,
       );
     } finally {
       operacaoEmAndamento.current = false;
@@ -118,6 +93,8 @@ function CursoViewPage() {
   }
 
   const modalEhDesativacao = acaoSelecionada === "desativar";
+  const statusErro = getHttpStatus(error);
+  const podeTentarNovamente = !statusErro || statusErro >= 500;
 
   return (
     <>
@@ -126,13 +103,14 @@ function CursoViewPage() {
         isLoading={isLoading}
         error={error}
         onBack={() => navigate("/dados-academicos/cursos")}
-        onEdit={(curso) =>
+        onEdit={(cursoSelecionado) =>
           navigate(
-            `/dados-academicos/cursos/${encodeURIComponent(curso.id)}/editar`,
+            `/dados-academicos/cursos/${encodeURIComponent(cursoSelecionado.id)}/editar`,
           )
         }
         onDelete={handleSolicitarDesativacao}
         onActivate={handleSolicitarAtivacao}
+        onRetry={podeTentarNovamente ? refetch : undefined}
       />
 
       <ConfirmModal
