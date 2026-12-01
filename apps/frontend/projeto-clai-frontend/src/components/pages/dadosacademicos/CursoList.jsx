@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import "./CursoList.css";
 
 import SearchBar from "../../queries/searchBar/SearchBar.jsx";
 import Selector from "../../queries/selector/Selector.jsx";
-
-import { getCursos } from "../../../services/CursoServiceMock";
+import { Can } from "../../auth/Can";
+import { useGetCursos } from "../../../hooks/curso/useGetCursos";
+import { getApiErrorMessage } from "../../../utils/apiErrors";
 
 import {
   HiOutlineArchive,
@@ -69,14 +70,7 @@ const turnosLabels = {
   INTEGRAL: "Integral",
 };
 
-function CursoList({
-  onAdd,
-  onEdit,
-  onView,
-  onDelete,
-  onActivate,
-  refreshKey = 0,
-}) {
+function CursoList({ onAdd, onEdit, onView, onDelete, onActivate }) {
   const [filtros, setFiltros] = useState(filtrosIniciais);
   const [sort, setSort] = useState("nomeCurso,asc");
   const [tabAtual, setTabAtual] = useState("ativos");
@@ -85,67 +79,20 @@ function CursoList({
   const [paginaAtual, setPaginaAtual] = useState(1);
   const itensPorPagina = 5;
 
-  const [cursos, setCursos] = useState([]);
-  const [quantidadeCursos, setQuantidadeCursos] = useState(0);
-  const [totalCursosNoBanco, setTotalCursosNoBanco] = useState(0);
-  const [totalPaginas, setTotalPaginas] = useState(0);
+  const { data, isLoading, error, refetch } = useGetCursos({
+    page: paginaAtual,
+    size: itensPorPagina,
+    sort,
+    filters: {
+      ...filtros,
+      statusAtivo: tabAtual === "ativos",
+    },
+  });
 
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    let componenteAtivo = true;
-
-    async function carregarCursos() {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const data = await getCursos({
-          page: paginaAtual - 1,
-          size: itensPorPagina,
-          sort,
-          filters: {
-            ...filtros,
-            statusAtivo: tabAtual === "ativos",
-          },
-        });
-
-        if (!componenteAtivo) return;
-
-        const listaCursos = data?.content || [];
-
-        setCursos(listaCursos);
-        setQuantidadeCursos(data?.numberOfElements || 0);
-        setTotalCursosNoBanco(data?.totalElements || 0);
-        setTotalPaginas(data?.totalPages || 0);
-
-        if (data?.totalPages > 0 && paginaAtual > data.totalPages) {
-          setPaginaAtual(data.totalPages);
-        } else if (!data?.totalPages && paginaAtual > 1) {
-          setPaginaAtual(1);
-        }
-      } catch (erro) {
-        if (!componenteAtivo) return;
-
-        setError(erro);
-        setCursos([]);
-        setQuantidadeCursos(0);
-        setTotalCursosNoBanco(0);
-        setTotalPaginas(0);
-      } finally {
-        if (componenteAtivo) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    carregarCursos();
-
-    return () => {
-      componenteAtivo = false;
-    };
-  }, [paginaAtual, sort, tabAtual, filtros, refreshKey]);
+  const cursos = data?.content || [];
+  const quantidadeCursos = data?.numberOfElements || 0;
+  const totalCursosNoBanco = data?.totalElements || 0;
+  const totalPaginas = data?.totalPages || 0;
 
   function handleSearch(termoDebounced) {
     const nomeCurso =
@@ -173,26 +120,6 @@ function CursoList({
     setPaginaAtual(1);
   }
 
-  function handleAdd() {
-    onAdd?.();
-  }
-
-  function handleView(curso) {
-    onView?.(curso);
-  }
-
-  function handleEdit(curso) {
-    onEdit?.(curso);
-  }
-
-  function handleDelete(curso) {
-    onDelete?.(curso);
-  }
-
-  function handleActivate(curso) {
-    onActivate?.(curso);
-  }
-
   function obterMensagemVazia() {
     const possuiFiltros =
       Boolean(filtros.nomeCurso) ||
@@ -207,14 +134,6 @@ function CursoList({
     return tabAtual === "ativos"
       ? "Nenhum curso ativo cadastrado."
       : "Nenhum curso desativado cadastrado.";
-  }
-
-  function obterMensagemErro(erro) {
-    return (
-      erro?.response?.data?.detail ||
-      erro?.message ||
-      "Não foi possível carregar os cursos."
-    );
   }
 
   if (isLoading) {
@@ -236,7 +155,24 @@ function CursoList({
           <h1 className="curso-header-text">Cursos</h1>
         </div>
 
-        <p>Erro: {obterMensagemErro(error)}</p>
+        <div className="curso-card">
+          <p className="curso-empty-message">
+            Erro:{" "}
+            {getApiErrorMessage(error, {
+              fallback: "Não foi possível carregar os cursos.",
+            })}
+          </p>
+
+          <div className="curso-table-footer">
+            <button
+              type="button"
+              className="curso-page-btn"
+              onClick={() => refetch()}
+            >
+              Tentar novamente
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
@@ -246,14 +182,17 @@ function CursoList({
       <div className="curso-header">
         <h1 className="curso-header-text">Cursos</h1>
 
-        <button onClick={handleAdd} className="curso-btn-add">
-          + Adicionar um Curso
-        </button>
+        <Can roles={["CLAI_ADMIN"]}>
+          <button onClick={onAdd} className="curso-btn-add">
+            + Adicionar um Curso
+          </button>
+        </Can>
       </div>
 
       <div className="curso-card">
         <div className="curso-filters">
           <button
+            type="button"
             onClick={() => handleTabChange("ativos")}
             className={tabAtual === "ativos" ? "btn-ativo" : ""}
           >
@@ -261,6 +200,7 @@ function CursoList({
           </button>
 
           <button
+            type="button"
             onClick={() => handleTabChange("desativados")}
             className={tabAtual === "desativados" ? "btn-ativo" : ""}
           >
@@ -330,7 +270,7 @@ function CursoList({
                     <button
                       type="button"
                       className="curso-info curso-info-button"
-                      onClick={() => handleView(curso)}
+                      onClick={() => onView?.(curso)}
                       title={`Visualizar ${curso.nomeCurso}`}
                     >
                       <span className="curso-nome">{curso.nomeCurso}</span>
@@ -344,8 +284,7 @@ function CursoList({
                   </td>
 
                   <td>
-                    {modalidadesLabels[curso.cursoModalidade] ||
-                      "Não informado"}
+                    {modalidadesLabels[curso.cursoModalidade] || "Não informado"}
                   </td>
 
                   <td>{turnosLabels[curso.cursoTurno] || "Não informado"}</td>
@@ -365,38 +304,40 @@ function CursoList({
                   </td>
 
                   <td>
-                    <div className="curso-action-buttons">
-                      {curso.statusAtivo ? (
-                        <>
-                          <button
-                            type="button"
-                            title="Editar curso"
-                            aria-label={`Editar ${curso.nomeCurso}`}
-                            onClick={() => handleEdit(curso)}
-                          >
-                            <HiOutlinePencilAlt className="curso-action-icon" />
-                          </button>
+                    <Can roles={["CLAI_ADMIN"]}>
+                      <div className="curso-action-buttons">
+                        {curso.statusAtivo ? (
+                          <>
+                            <button
+                              type="button"
+                              title="Editar curso"
+                              aria-label={`Editar ${curso.nomeCurso}`}
+                              onClick={() => onEdit?.(curso)}
+                            >
+                              <HiOutlinePencilAlt className="curso-action-icon" />
+                            </button>
 
+                            <button
+                              type="button"
+                              title="Desativar curso"
+                              aria-label={`Desativar ${curso.nomeCurso}`}
+                              onClick={() => onDelete?.(curso)}
+                            >
+                              <HiOutlineArchive className="curso-action-icon" />
+                            </button>
+                          </>
+                        ) : (
                           <button
                             type="button"
-                            title="Desativar curso"
-                            aria-label={`Desativar ${curso.nomeCurso}`}
-                            onClick={() => handleDelete(curso)}
+                            title="Ativar curso"
+                            aria-label={`Ativar ${curso.nomeCurso}`}
+                            onClick={() => onActivate?.(curso)}
                           >
-                            <HiOutlineArchive className="curso-action-icon" />
+                            <HiOutlineCheck className="curso-action-icon" />
                           </button>
-                        </>
-                      ) : (
-                        <button
-                          type="button"
-                          title="Ativar curso"
-                          aria-label={`Ativar ${curso.nomeCurso}`}
-                          onClick={() => handleActivate(curso)}
-                        >
-                          <HiOutlineCheck className="curso-action-icon" />
-                        </button>
-                      )}
-                    </div>
+                        )}
+                      </div>
+                    </Can>
                   </td>
                 </tr>
               ))
@@ -418,6 +359,7 @@ function CursoList({
 
             <div className="curso-pagination">
               <button
+                type="button"
                 className="curso-page-btn"
                 onClick={() => setPaginaAtual((prev) => Math.max(prev - 1, 1))}
                 disabled={paginaAtual === 1}
@@ -431,6 +373,7 @@ function CursoList({
 
                 return (
                   <button
+                    type="button"
                     key={numeroPagina}
                     className={`curso-page-btn ${
                       paginaAtual === numeroPagina ? "active" : ""
@@ -443,6 +386,7 @@ function CursoList({
               })}
 
               <button
+                type="button"
                 className="curso-page-btn"
                 onClick={() =>
                   setPaginaAtual((prev) => Math.min(prev + 1, totalPaginas))

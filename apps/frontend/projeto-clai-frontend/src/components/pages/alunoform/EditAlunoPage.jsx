@@ -10,10 +10,29 @@ function EditAlunoPage() {
   const { mutate: updateAluno, error: updateError, isPending } = useUpdateAluno(alunoData?.id);
   const { data: cursos } = useGetCursos({size: 100, filters: {statusAtivo: true}});
 
-  const opcoesCursos = cursos?.content?.map((curso) => ({
-    value: curso.id,
-    label: `${curso.nomeCurso} (${curso.cursoSigla})`,
-  }));
+  const opcoesCursos = (() => {
+    const cursosAtivos = cursos?.content?.map((curso) => ({
+      value: curso.id,
+      label: `${curso.nomeCurso} (${curso.cursoSigla})`,
+    })) ?? [];
+
+    const cursoAtual = alunoData?.curso;
+
+    if (
+      cursoAtual?.id &&
+      !cursosAtivos.some((opcao) => opcao.value === cursoAtual.id)
+    ) {
+      return [
+        {
+          value: cursoAtual.id,
+          label: cursoAtual.nomeCurso,
+        },
+        ...cursosAtivos,
+      ];
+    }
+
+    return cursosAtivos;
+  })();
 
   if (isLoading) {
     return <div>Carregando dados do aluno...</div>;

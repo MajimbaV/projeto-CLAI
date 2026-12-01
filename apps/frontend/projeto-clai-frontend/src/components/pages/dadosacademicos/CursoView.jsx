@@ -1,6 +1,7 @@
 import { HiPencilAlt, HiArchive, HiCheck, HiChevronLeft } from "react-icons/hi";
 
 import "./CursoView.css";
+import { getApiErrorMessage } from "../../../utils/apiErrors";
 
 const niveisEnsinoLabels = {
   TECNICO_INTEGRADO: "Técnico Integrado",
@@ -29,15 +30,12 @@ function CursoView({
   onEdit,
   onDelete,
   onActivate,
+  onRetry,
 }) {
   function exibir(valor) {
     return valor !== undefined && valor !== null && valor !== ""
       ? valor
       : "Não informado";
-  }
-
-  function obterMensagemErro(erro) {
-    return erro?.response?.data?.detail || erro?.message || "Erro desconhecido";
   }
 
   if (isLoading) {
@@ -51,12 +49,25 @@ function CursoView({
   if (error) {
     return (
       <div className="curso-view-body">
-        <p>Erro: {obterMensagemErro(error)}</p>
+        <p>
+          Erro:{" "}
+          {getApiErrorMessage(error, {
+            fallback: "Não foi possível carregar o curso.",
+          })}
+        </p>
 
-        <button className="curso-view-back" onClick={onBack}>
-          <HiChevronLeft className="back-icon" />
-          Voltar para cursos
-        </button>
+        <div className="curso-view-actions">
+          <button className="curso-view-back" onClick={onBack}>
+            <HiChevronLeft className="back-icon" />
+            Voltar para cursos
+          </button>
+
+          {onRetry && (
+            <button className="curso-view-action-btn" onClick={() => onRetry()}>
+              Tentar novamente
+            </button>
+          )}
+        </div>
       </div>
     );
   }

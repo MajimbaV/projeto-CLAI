@@ -1,18 +1,13 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { deleteCurso } from '../../services/CursoService';
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { deleteCurso } from "../../services/CursoService";
 
-export function useDeleteCurso(id) {
+export function useDeleteCurso() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: () => deleteCurso(id),
-        onSuccess: (data) => {
-            queryClient.invalidateQueries({queryKey: ['cursos']});
-            queryClient.invalidateQueries({queryKey: ['cursos', id]});
-            console.log('Curso deletado com sucesso!', data);
+        mutationFn: (id) => deleteCurso(id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['cursos'] });
         },
-        onError: (error) => {
-            console.error('Erro ao deletar curso:', error.response?.data);
-        }
-    })
+    });
 }
