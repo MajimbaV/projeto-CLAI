@@ -3,20 +3,22 @@ import { useNavigate } from "react-router-dom";
 
 import CursoList from "./CursoList";
 
-import { deleteCurso, ativarCurso } from "../../../services/CursoServiceMock";
-
+import { useDeleteCurso } from "../../../hooks/curso/useDeleteCurso";
+import { useAtivarCurso } from "../../../hooks/curso/useAtivarCurso";
 import { useToast } from "../../../hooks/useToast";
+import { getApiErrorMessage } from "../../../utils/apiErrors";
 
 import { ConfirmModal } from "../../modal/confirmationDialog/ConfirmModal";
 
 function Cursos() {
   const navigate = useNavigate();
 
+  const { mutateAsync: deleteCurso } = useDeleteCurso();
+  const { mutateAsync: ativarCurso } = useAtivarCurso();
+
   const [modalAberto, setModalAberto] = useState(false);
   const [cursoSelecionado, setCursoSelecionado] = useState(null);
   const [acaoSelecionada, setAcaoSelecionada] = useState(null);
-
-  const [refreshKey, setRefreshKey] = useState(0);
 
   const operacaoEmAndamento = useRef(false);
 
@@ -44,24 +46,22 @@ function Cursos() {
     try {
       if (acaoSelecionada === "desativar") {
         await deleteCurso(cursoSelecionado.id);
-
         showSuccessToast("Curso desativado com sucesso!");
       } else if (acaoSelecionada === "ativar") {
         await ativarCurso(cursoSelecionado.id);
-
         showSuccessToast("Curso ativado com sucesso!");
       }
 
-      setRefreshKey((prev) => prev + 1);
-
-      handleFecharModal();
+      setModalAberto(false);
+      setCursoSelecionado(null);
+      setAcaoSelecionada(null);
     } catch (error) {
       showErrorToast(
         `Erro ao ${
           acaoSelecionada === "desativar" ? "desativar" : "ativar"
-        } o curso: ${
-          error.response?.data?.detail || error.message || "Erro desconhecido"
-        }`,
+        } o curso: ${getApiErrorMessage(error, {
+          fallback: "Erro desconhecido.",
+        })}`,
       );
     } finally {
       operacaoEmAndamento.current = false;
@@ -94,7 +94,6 @@ function Cursos() {
         }
         onDelete={handleSolicitarDesativacao}
         onActivate={handleSolicitarAtivacao}
-        refreshKey={refreshKey}
       />
 
       <ConfirmModal
