@@ -6,6 +6,7 @@ import PeiView from "../pei/PeiView";
 import PeaView from "../pea/PeaView";
 import RaiView from "../rai/RaiView";
 import { useToast } from "../../../hooks/useToast";
+import { Can } from "../../auth/Can";
 import "./AlunoPlanejamento.css";
 
 const ABAS_PLANEJAMENTO = [
@@ -192,13 +193,17 @@ function AlunoPlanejamento({
             cadastrados.
           </p>
 
-          <button
-            type="button"
-            className="planejamento-botao-principal"
-            onClick={onNovoEstudoCaso}
-          >
-            Criar estudo de caso
-          </button>
+          { onNovoEstudoCaso && (
+            <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
+              <button
+                type="button"
+                className="planejamento-botao-principal"
+                onClick={onNovoEstudoCaso}
+              >
+                Criar estudo de caso
+              </button>
+            </Can>
+          )}
         </div>
       );
     }
@@ -273,7 +278,7 @@ function AlunoPlanejamento({
                 hidden={!expandido}
               >
                 {expandido && (
-                  <EstudoCasoView dados={estudo} onEdit={estudo.statusEstudoCaso == "VALIDO" && onEditarEstudoCaso ? onEditarEstudoCaso : undefined} />
+                  <EstudoCasoView dados={estudo} onEdit={estudo.situacaoEstudoDeCaso == "VALIDO" && onEditarEstudoCaso ? onEditarEstudoCaso : undefined} />
                 )}
               </div>
             </article>
@@ -312,6 +317,8 @@ function AlunoPlanejamento({
           </p>
 
           {onNovoPlanoAcao && (
+
+          <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
             <button
               type="button"
               className="planejamento-botao-principal"
@@ -319,6 +326,7 @@ function AlunoPlanejamento({
             >
               Criar Plano de Ação
             </button>
+          </Can>
           )}
         </div>
       );
@@ -427,13 +435,16 @@ function AlunoPlanejamento({
           </p>
 
           {onNovoPei && (
-            <button
-              type="button"
-              className="planejamento-botao-principal"
-              onClick={onNovoPei}
-            >
-              Criar PEI
-            </button>
+            <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
+              <button
+                type="button"
+                className="planejamento-botao-principal"
+                onClick={onNovoPei}
+              >
+                Criar PEI
+              </button>
+            </Can>
+
           )}
         </div>
       );
@@ -796,36 +807,42 @@ function AlunoPlanejamento({
         </div>
 
         {abaAtiva === "estudo-caso" && onNovoEstudoCaso && (
-          <button
-            type="button"
-            className="planejamento-botao-principal"
-            onClick={onNovoEstudoCaso}
-          >
-            <span aria-hidden="true">+</span>
-            Novo estudo de caso
-          </button>
+          <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
+            <button
+              type="button"
+              className="planejamento-botao-principal"
+              onClick={onNovoEstudoCaso}
+            >
+              <span aria-hidden="true">+</span>
+              Novo estudo de caso
+            </button>
+          </Can>
         )}
 
         {abaAtiva === "plano-acao" && onNovoPlanoAcao && (
-          <button
-            type="button"
-            className="planejamento-botao-principal"
-            onClick={onNovoPlanoAcao}
-          >
-            <span aria-hidden="true">+</span>
-            Novo Plano de Ação
-          </button>
+          <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
+            <button
+              type="button"
+              className="planejamento-botao-principal"
+              onClick={onNovoPlanoAcao}
+            >
+              <span aria-hidden="true">+</span>
+              Novo Plano de Ação
+            </button>
+          </Can>
         )}
 
         {abaAtiva === "pei" && onNovoPei && (
-          <button
-            type="button"
-            className="planejamento-botao-principal"
-            onClick={!pendenciasDocumentos.pei ? () => {showErrorToast("Esse Aluno Já possui um PEI ativo. Desative o atual antes de cadastrar um novo.")} : onNovoPei}
-          >
-            <span aria-hidden="true">+</span>
-            Novo PEI
-          </button>
+          <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
+            <button
+              type="button"
+              className="planejamento-botao-principal"
+              onClick={!pendenciasDocumentos.pei ? () => {showErrorToast("Esse Aluno Já possui um PEI ativo. Desative o atual antes de cadastrar um novo.")} : onNovoPei}
+            >
+              <span aria-hidden="true">+</span>
+              Novo PEI
+            </button>
+          </Can>
         )}
       </div>
 

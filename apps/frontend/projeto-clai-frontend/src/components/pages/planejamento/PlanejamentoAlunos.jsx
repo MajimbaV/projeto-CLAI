@@ -4,6 +4,7 @@ import ChevronRight from "../../../assets/ChevronRight.png";
 import { useGetAlunos } from "../../../hooks/aluno/useGetAlunos";
 import { useGetPendenciaDocumentos } from "../../../hooks/aluno/useGetPendenciaDocumentos";
 import { useGetCursos } from "../../../hooks/curso/useGetCursos";
+import { Can } from "../../auth/Can";
 import SearchBar from "../../queries/searchBar/SearchBar";
 import Selector from "../../queries/selector/Selector";
 import { contemApenasNumeros } from "../../../utils/validations";
@@ -169,13 +170,15 @@ function PlanejamentoAlunos({ onViewPlanning, onNovoEstudoCaso }) {
 
         {mostrarAcoes && (
           <div className="planejamento-alunos-header-acoes">
-            <button
-              type="button"
-              className="btn-add"
-              onClick={onNovoEstudoCaso}
-            >
-              + Novo estudo de caso
-            </button>
+            <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
+              <button
+                type="button"
+                className="btn-add"
+                onClick={onNovoEstudoCaso}
+              >
+                + Novo estudo de caso
+              </button>
+            </Can>
           </div>
         )}
       </div>

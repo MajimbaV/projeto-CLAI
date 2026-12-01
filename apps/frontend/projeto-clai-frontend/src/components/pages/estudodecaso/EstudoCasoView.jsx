@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { HiOutlinePencilAlt } from "react-icons/hi";
+import { Can } from "../../auth/Can";
 import "./EstudoCasoView.css";
 
 // --- Funções Auxiliares ---
@@ -292,16 +293,18 @@ export default function EstudoCasoView({ dados, onEdit }) {
 
 
       {onEdit && typeof onEdit === "function" && (
-        <div className="estudo-view-rodape">
-          <button
-            type="button"
-            className="estudo-view-btn-editar"
-            onClick={() => onEdit(dados)}
-          >
-            <HiOutlinePencilAlt className="action-icon" />
-            <span>Editar este Estudo de Caso</span>
-          </button>
-        </div>
+        <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
+          <div className="estudo-view-rodape">
+            <button
+              type="button"
+              className="estudo-view-btn-editar"
+              onClick={() => onEdit(dados)}
+            >
+              <HiOutlinePencilAlt className="action-icon" />
+              <span>Editar este Estudo de Caso</span>
+            </button>
+          </div>
+        </Can>
       )}
     </div>
   );

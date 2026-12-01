@@ -5,6 +5,7 @@ import {
   HiOutlineAcademicCap,
   HiOutlineClipboardList,
   HiOutlineUserGroup,
+  HiOutlineDocumentAdd,
 } from "react-icons/hi";
 import "./HomePage.css";
 
@@ -24,10 +25,10 @@ const QUICK_LINKS = [
     Icon: HiOutlineClipboardList,
   },
   {
-    title: "Dados acadêmicos",
-    description: "Consulte os cursos disponíveis no sistema.",
-    to: "/dados-academicos/cursos",
-    Icon: HiOutlineAcademicCap,
+    title: "Abrir Estudo de Caso",
+    description: "Começe cadastrando um novo Estudo de Caso no sistema",
+    to: "planejamento/estudos-de-caso/novo",
+    Icon: HiOutlineDocumentAdd,
   },
 ];
 

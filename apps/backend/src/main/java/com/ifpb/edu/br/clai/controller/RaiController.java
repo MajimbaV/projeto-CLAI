@@ -55,7 +55,7 @@ public class RaiController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER')")
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER', 'PROFESSOR')")
     public ResponseEntity<RaiResponseDto> createRai(@Valid @RequestBody RaiRequestDto request) {
         RaiResponseDto response = raiService.createRai(request);
 
