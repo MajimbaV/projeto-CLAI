@@ -1,0 +1,230 @@
+.usuario-form-body {
+  width: 100%;
+  max-width: 900px;
+  margin: -30px auto 0;
+}
+
+.usuario-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.usuario-form-title {
+  margin: 0;
+  color: #111827;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.usuario-form-required-note,
+.usuario-form-required {
+  color: #e53e3e;
+  font-size: 12px;
+}
+
+.usuario-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background-color: #ffffff;
+}
+
+.usuario-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.usuario-form-field {
+  min-width: 0;
+}
+
+.usuario-form-field input:focus {
+  border-color: #00523d;
+  box-shadow: 0 0 0 2px rgb(0 82 61 / 10%);
+}
+
+.usuario-form-field input[aria-invalid="true"] {
+  border-color: #b91c1c;
+}
+
+.usuario-form-field-error {
+  display: block;
+  margin-top: 4px;
+  color: #b91c1c;
+  font-size: 12px;
+}
+
+.usuario-form-error-banner {
+  padding: 12px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background-color: #fef2f2;
+  color: #991b1b;
+  font-size: 14px;
+}
+
+.usuario-form-roles {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.usuario-form-roles legend {
+  padding: 0 6px;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.usuario-form-roles-intro {
+  margin: 0 0 12px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.usuario-form-role-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.usuario-form-role-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.usuario-form-role-option-selected {
+  border-color: #00523d;
+  background-color: #f0fdf4;
+}
+
+.usuario-form-role-option input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: #00523d;
+}
+
+.usuario-form-role-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.usuario-form-role-label {
+  color: #111827;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.usuario-form-role-description {
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.usuario-form-roles[aria-invalid="true"] {
+  border-color: #b91c1c;
+}
+
+.usuario-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.usuario-form-btn-cancel,
+.usuario-form-btn-submit {
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    opacity 0.2s;
+}
+
+.usuario-form-btn-cancel {
+  border: 1px solid #d1d5db;
+  background-color: #ffffff;
+  color: #374151;
+}
+
+.usuario-form-btn-cancel:hover:not(:disabled) {
+  background-color: #f9fafb;
+}
+
+.usuario-form-btn-submit {
+  border: 1px solid #00523d;
+  background-color: #00523d;
+  color: #ffffff;
+}
+
+.usuario-form-btn-submit:hover:not(:disabled) {
+  background-color: #00402e;
+}
+
+.usuario-form-btn-cancel:disabled,
+.usuario-form-btn-submit:disabled,
+.usuario-form-roles:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.usuario-form-btn-cancel:focus-visible,
+.usuario-form-btn-submit:focus-visible,
+.usuario-form-role-option:focus-within {
+  outline: 2px solid #475ccc;
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .usuario-form {
+    padding: 16px;
+  }
+
+  .usuario-form-row,
+  .usuario-form-role-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .usuario-form-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .usuario-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .usuario-form-btn-cancel,
+  .usuario-form-btn-submit {
+    width: 100%;
+  }
+}
