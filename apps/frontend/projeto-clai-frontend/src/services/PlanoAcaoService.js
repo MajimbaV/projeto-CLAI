@@ -33,3 +33,13 @@ export async function putPlanoAcao(id, data) {
   return response.data;
 }
 
+export async function desativarPlanoAcao(id) {
+  const response = await api.delete(`/plano-acao/${id}`);
+  return response.data;
+}
+
+export async function ativarPlanoAcao(id) {
+  const response = await api.patch(`/plano-acao/${id}/ativar`);
+  return response.data;
+}
+

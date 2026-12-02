@@ -69,4 +69,18 @@ public class PlanoAcaoController {
 
         return ResponseEntity.ok(response);
     }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN')")
+    public ResponseEntity<Void> arquivarPlanoAcao(@PathVariable("id") UUID id){
+        planoAcaoService.deletePlanoAcao(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/ativar")
+    @PreAuthorize("hasAnyRole('CLAI_ADMIN')")
+    public ResponseEntity<PlanoAcaoResponseDto> ativarPlanoAcao(@PathVariable("id") UUID id){
+        PlanoAcaoResponseDto response = planoAcaoService.ativarPlanoAcao(id);
+        return ResponseEntity.ok(response);
+    }
 }

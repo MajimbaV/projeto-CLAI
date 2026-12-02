@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { HiOutlinePencilAlt } from "react-icons/hi";
+import {
+  HiOutlineArchive,
+  HiOutlineCheck,
+  HiOutlinePencilAlt,
+} from "react-icons/hi";
+import { Can } from "../../auth/Can";
 
 import { mapearParaRaiForm } from "../../../utils/RaiMapper";
 
@@ -86,56 +91,18 @@ function possuiDadosHabilidade(habilidade) {
   );
 }
 
-function DadosPeaAssociado({ dados }) {
-  const pea = dados.pea ?? {};
-
-  const componenteCurricular =
-    pea.componenteCurricular ?? dados.componenteCurricular;
-
-  const periodoLetivo = pea.semestreAno ?? dados.semestreAno ?? dados.periodoLetivo;
-
-  const docente = pea.docente ?? dados.docente;
-
-  const peaId = pea.id ?? dados.peaId;
-
-  return (
-    <section className="rai-view-pea-associado">
-      <div className="rai-view-pea-header">
-        <div>
-          <h2>PEA associado</h2>
-          <p>
-            Este Relatório de Acompanhamento Individualizado está vinculado ao
-            seguinte Plano de Ensino Adaptado.
-          </p>
-        </div>
-      </div>
-
-      {peaId || componenteCurricular || periodoLetivo || docente ? (
-        <div className="rai-view-grid">
-          <CampoExibicao
-            label="Componente curricular"
-            valor={componenteCurricular}
-          />
-
-          <CampoExibicao label="Período letivo" valor={periodoLetivo} />
-
-          <CampoExibicao label="Docente" valor={docente} />
-
-          <CampoExibicao label="Identificador do PEA" valor={peaId} largo />
-        </div>
-      ) : (
-        <p className="rai-view-vazio-secao">
-          Os dados do PEA associado não estão disponíveis.
-        </p>
-      )}
-    </section>
-  );
-}
-
-export default function RaiView({ dados, onEdit }) {
+export default function RaiView({ dados, onEdit, onDelete, onAtivar }) {
   if (!dados) {
     return <p className="rai-view-vazio">Nenhum dado encontrado.</p>;
   }
+
+  const podeEditar =
+    dados.statusAtivo !== false && typeof onEdit === "function";
+  const podeArquivar =
+    dados.statusAtivo === true && typeof onDelete === "function";
+  const podeAtivar =
+    dados.statusAtivo === false && typeof onAtivar === "function";
+  const exibirRodape = podeEditar || podeArquivar || podeAtivar;
 
   const dadosFormatados = mapearParaRaiForm(dados);
 
@@ -247,16 +214,46 @@ export default function RaiView({ dados, onEdit }) {
         </div>
       </SecaoSanfona>
 
-      {typeof onEdit === "function" && (
+      {exibirRodape && (
         <div className="rai-view-rodape">
-          <button
-            type="button"
-            className="rai-view-btn-editar"
-            onClick={() => onEdit(dadosFormatados)}
-          >
-            <HiOutlinePencilAlt className="action-icon" />
-            <span>Editar este RAI</span>
-          </button>
+          {podeArquivar && (
+            <Can roles={["CLAI_ADMIN", "PROFESSOR"]}>
+              <button
+                type="button"
+                className="rai-view-btn-arquivar"
+                onClick={() => onDelete(dados)}
+              >
+                <HiOutlineArchive className="action-icon" />
+                <span>Arquivar RAI</span>
+              </button>
+            </Can>
+          )}
+
+          {podeAtivar && (
+            <Can roles={["CLAI_ADMIN", "PROFESSOR"]}>
+              <button
+                type="button"
+                className="rai-view-btn-ativar"
+                onClick={() => onAtivar(dados)}
+              >
+                <HiOutlineCheck className="action-icon" />
+                <span>Ativar RAI</span>
+              </button>
+            </Can>
+          )}
+
+          {podeEditar && (
+            <Can roles={["CLAI_ADMIN", "CLAI_USER", "PROFESSOR"]}>
+              <button
+                type="button"
+                className="rai-view-btn-editar"
+                onClick={() => onEdit(dadosFormatados)}
+              >
+                <HiOutlinePencilAlt className="action-icon" />
+                <span>Editar este RAI</span>
+              </button>
+            </Can>
+          )}
         </div>
       )}
     </div>

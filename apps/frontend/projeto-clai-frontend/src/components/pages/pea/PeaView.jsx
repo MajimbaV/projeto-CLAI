@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { HiOutlinePencilAlt } from "react-icons/hi";
+import {
+  HiOutlineArchive,
+  HiOutlineCheck,
+  HiOutlinePencilAlt,
+} from "react-icons/hi";
+import { Can } from "../../auth/Can";
 
 import "./PeaView.css";
 
@@ -48,10 +53,15 @@ const SecaoSanfona = ({ titulo, children, padraoAberto = false }) => {
   );
 };
 
-export default function PeaView({ dados, onEdit }) {
+export default function PeaView({ dados, onEdit, onDelete, onAtivar }) {
   if (!dados) {
     return <p className="pea-view-vazio">Nenhum dado encontrado.</p>;
   }
+
+  const podeEditar = dados.status !== false && typeof onEdit === "function";
+  const podeArquivar = dados.status === true && typeof onDelete === "function";
+  const podeAtivar = dados.status === false && typeof onAtivar === "function";
+  const exibirRodape = podeEditar || podeArquivar || podeAtivar;
 
   return (
     <div className="pea-view-container">
@@ -106,16 +116,46 @@ export default function PeaView({ dados, onEdit }) {
         </div>
       </SecaoSanfona>
 
-      {typeof onEdit === "function" && (
+      {exibirRodape && (
         <div className="pea-view-rodape">
-          <button
-            type="button"
-            className="pea-view-btn-editar"
-            onClick={() => onEdit(dados)}
-          >
-            <HiOutlinePencilAlt className="action-icon" />
-            <span>Editar este PEA</span>
-          </button>
+          {podeArquivar && (
+            <Can roles={["CLAI_ADMIN", "PROFESSOR"]}>
+              <button
+                type="button"
+                className="pea-view-btn-arquivar"
+                onClick={() => onDelete(dados)}
+              >
+                <HiOutlineArchive className="action-icon" />
+                <span>Arquivar PEA</span>
+              </button>
+            </Can>
+          )}
+
+          {podeAtivar && (
+            <Can roles={["CLAI_ADMIN", "PROFESSOR"]}>
+              <button
+                type="button"
+                className="pea-view-btn-ativar"
+                onClick={() => onAtivar(dados)}
+              >
+                <HiOutlineCheck className="action-icon" />
+                <span>Ativar PEA</span>
+              </button>
+            </Can>
+          )}
+
+          {podeEditar && (
+            <Can roles={["CLAI_ADMIN", "CLAI_USER", "PROFESSOR"]}>
+              <button
+                type="button"
+                className="pea-view-btn-editar"
+                onClick={() => onEdit(dados)}
+              >
+                <HiOutlinePencilAlt className="action-icon" />
+                <span>Editar este PEA</span>
+              </button>
+            </Can>
+          )}
         </div>
       )}
     </div>

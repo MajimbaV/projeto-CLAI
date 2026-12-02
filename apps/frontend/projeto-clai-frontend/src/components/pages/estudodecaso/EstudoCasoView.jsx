@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { HiOutlinePencilAlt } from "react-icons/hi";
+import {
+  HiOutlineArchive,
+  HiOutlineCheck,
+  HiOutlinePencilAlt,
+} from "react-icons/hi";
 import { Can } from "../../auth/Can";
 import "./EstudoCasoView.css";
 
@@ -88,7 +92,7 @@ const SecaoSanfona = ({ titulo, children, padraoAberto = false }) => {
 };
 
 // --- Componente Principal ---
-export default function EstudoCasoView({ dados, onEdit }) {
+export default function EstudoCasoView({ dados, onEdit, onDelete, onAtivar }) {
   if (!dados) return <p>Nenhum dado encontrado.</p>;
 
   // Garantindo fallback para {} usando || {} para lidar com valores null vindos da API
@@ -103,6 +107,12 @@ export default function EstudoCasoView({ dados, onEdit }) {
   const sintesePsicopedagogica = dados.sintesePsicopedagogica || {};
   const checklistApoios = dados.checklistApoios || {};
   const situacaoEstudoDeCaso = dados.situacaoEstudoDeCaso;
+  const estudoValido = situacaoEstudoDeCaso === "VALIDO";
+  const estudoArquivado = situacaoEstudoDeCaso === "ARQUIVADO";
+  const podeEditar = estudoValido && typeof onEdit === "function";
+  const podeArquivar = estudoValido && typeof onDelete === "function";
+  const podeAtivar = estudoArquivado && typeof onAtivar === "function";
+  const exibirRodape = podeEditar || podeArquivar || podeAtivar;
 
   const aluno = identificacao.aluno || {};
 
@@ -292,19 +302,47 @@ export default function EstudoCasoView({ dados, onEdit }) {
       </SecaoSanfona>
 
 
-      {onEdit && typeof onEdit === "function" && (
-        <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
-          <div className="estudo-view-rodape">
-            <button
-              type="button"
-              className="estudo-view-btn-editar"
-              onClick={() => onEdit(dados)}
-            >
-              <HiOutlinePencilAlt className="action-icon" />
-              <span>Editar este Estudo de Caso</span>
-            </button>
-          </div>
-        </Can>
+      {exibirRodape && (
+        <div className="estudo-view-rodape">
+          {podeArquivar && (
+            <Can roles={["CLAI_ADMIN"]}>
+              <button
+                type="button"
+                className="estudo-view-btn-arquivar"
+                onClick={() => onDelete(dados)}
+              >
+                <HiOutlineArchive className="action-icon" />
+                <span>Arquivar Estudo de Caso</span>
+              </button>
+            </Can>
+          )}
+
+          {podeAtivar && (
+            <Can roles={["CLAI_ADMIN"]}>
+              <button
+                type="button"
+                className="estudo-view-btn-ativar"
+                onClick={() => onAtivar(dados)}
+              >
+                <HiOutlineCheck className="action-icon" />
+                <span>Ativar Estudo de Caso</span>
+              </button>
+            </Can>
+          )}
+
+          {podeEditar && (
+            <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
+              <button
+                type="button"
+                className="estudo-view-btn-editar"
+                onClick={() => onEdit(dados)}
+              >
+                <HiOutlinePencilAlt className="action-icon" />
+                <span>Editar este Estudo de Caso</span>
+              </button>
+            </Can>
+          )}
+        </div>
       )}
     </div>
   );

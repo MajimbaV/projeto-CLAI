@@ -2,6 +2,10 @@ import { useState } from "react";
 
 import FormField from "../../forms/FormField";
 import FormTextarea from "../../forms/FormTextarea";
+import {
+  getApiErrorMessage,
+  getInvalidFields,
+} from "../../../utils/apiErrors";
 
 import "./RaiForm.css";
 
@@ -255,12 +259,22 @@ function RaiFormContent({
 
   const docente = pea?.docente ?? defaultValues?.docente ?? "";
 
-  const errorResponse = error?.response?.data || error?.data || {};
+  const invalidFieldsApi = getInvalidFields(error);
+  const invalidFields =
+    Object.keys(invalidFieldsApi).length > 0
+      ? invalidFieldsApi
+      : error?.data?.invalidFields || error?.invalidFields || {};
 
-  const mensagemErro =
-    errorResponse.detail || error?.detail || error?.message || "";
-
-  const invalidFields = errorResponse.invalidFields || {};
+  const mensagemErro = !error
+    ? ""
+    : typeof error === "string"
+      ? error
+      : error?.response || error?.isAxiosError || error instanceof Error
+        ? getApiErrorMessage(error, {
+            fallback: "Não foi possível salvar os dados do RAI.",
+            notFoundMessage: "RAI não encontrado.",
+          })
+        : error?.data?.detail || error?.detail || error?.message || "";
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -471,6 +485,10 @@ function RaiFormContent({
                 value={formData.relacionamentoOutro}
                 onChange={handleChange}
                 disabled={formularioDesabilitado}
+                error={
+                  obterErroCampo("relacionamento.outros", invalidFields, errors) ||
+                  obterErroCampo("relacionamentoOutro", invalidFields, errors)
+                }
               />
             )}
 
@@ -503,6 +521,10 @@ function RaiFormContent({
                 value={formData.habilidadesCognitivasOutro}
                 onChange={handleChange}
                 disabled={formularioDesabilitado}
+                error={
+                  obterErroCampo("habilidadesCognitivas.outros", invalidFields, errors) ||
+                  obterErroCampo("habilidadesCognitivasOutro", invalidFields, errors)
+                }
               />
             )}
 
@@ -535,6 +557,10 @@ function RaiFormContent({
                 value={formData.habilidadesSocioemocionaisOutro}
                 onChange={handleChange}
                 disabled={formularioDesabilitado}
+                error={
+                  obterErroCampo("habilidadesSocioemocionais.outros", invalidFields, errors) ||
+                  obterErroCampo("habilidadesSocioemocionaisOutro", invalidFields, errors)
+                }
               />
             )}
 
@@ -615,6 +641,11 @@ function RaiFormContent({
                   }
                   rows={2}
                   disabled={formularioDesabilitado}
+                  error={obterErroCampo(
+                    `habilidadesDesenvolvidas[${index}].habilidadeDesenvolvida`,
+                    invalidFields,
+                    errors,
+                  )}
                 />
 
                 <div className="rai-form-grid">
@@ -643,6 +674,20 @@ function RaiFormContent({
                         </option>
                       ))}
                     </select>
+
+                    {obterErroCampo(
+                      `habilidadesDesenvolvidas[${index}].nivelAprendizado`,
+                      invalidFields,
+                      errors,
+                    ) && (
+                      <span className="clai-field-error">
+                        {obterErroCampo(
+                          `habilidadesDesenvolvidas[${index}].nivelAprendizado`,
+                          invalidFields,
+                          errors,
+                        )}
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -659,6 +704,11 @@ function RaiFormContent({
                   }
                   rows={2}
                   disabled={formularioDesabilitado}
+                  error={obterErroCampo(
+                    `habilidadesDesenvolvidas[${index}].observacoes`,
+                    invalidFields,
+                    errors,
+                  )}
                 />
               </article>
             ))}

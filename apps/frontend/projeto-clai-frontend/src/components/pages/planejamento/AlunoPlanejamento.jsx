@@ -45,18 +45,34 @@ function AlunoPlanejamento({
   pendenciasDocumentos = {},
   errors = {},
   loadings = {},
+  abaInicial = "estudo-caso",
   onBack,
   onNovoEstudoCaso,
   onNovoPlanoAcao,
   onEditarEstudoCaso,
+  onDeleteEstudoCaso,
+  onAtivarEstudoCaso,
   onEditarPlanoAcao,
+  onDeletePlanoAcao,
+  onAtivarPlanoAcao,
   onNovoPei,
   onEditarPei,
+  onDeletePei,
+  onAtivarPei,
   onNovoPea,
+  onEditarPea,
+  onDeletePea,
+  onAtivarPea,
   onNovoRai,
   onEditarRai,
+  onDeleteRai,
+  onAtivarRai,
 }) {
-  const [abaAtiva, setAbaAtiva] = useState("estudo-caso");
+  const [abaAtiva, setAbaAtiva] = useState(() =>
+    ABAS_PLANEJAMENTO.some((aba) => aba.id === abaInicial)
+      ? abaInicial
+      : "estudo-caso",
+  );
   const [estudosExpandidos, setEstudosExpandidos] = useState([]);
   const [planosExpandidos, setPlanosExpandidos] = useState([]);
   const [peisExpandidos, setPeisExpandidos] = useState([]);
@@ -278,7 +294,12 @@ function AlunoPlanejamento({
                 hidden={!expandido}
               >
                 {expandido && (
-                  <EstudoCasoView dados={estudo} onEdit={estudo.situacaoEstudoDeCaso == "VALIDO" && onEditarEstudoCaso ? onEditarEstudoCaso : undefined} />
+                  <EstudoCasoView
+                    dados={estudo}
+                    onEdit={estudo.situacaoEstudoDeCaso === "VALIDO" && onEditarEstudoCaso ? onEditarEstudoCaso : undefined}
+                    onDelete={onDeleteEstudoCaso}
+                    onAtivar={onAtivarEstudoCaso}
+                  />
                 )}
               </div>
             </article>
@@ -396,7 +417,12 @@ function AlunoPlanejamento({
                 hidden={!expandido}
               >
                 {expandido && (
-                  <PlanoAcaoView plano={plano} onEdit={plano.statusAtivo && onEditarPlanoAcao ? onEditarPlanoAcao : undefined} />
+                  <PlanoAcaoView
+                    plano={plano}
+                    onEdit={plano.statusAtivo && onEditarPlanoAcao ? onEditarPlanoAcao : undefined}
+                    onDelete={onDeletePlanoAcao}
+                    onAtivar={onAtivarPlanoAcao}
+                  />
                 )}
               </div>
             </article>
@@ -514,7 +540,12 @@ function AlunoPlanejamento({
               >
                 {expandido && (
                   <div className="planejamento-pei-detalhes">
-                    <PeiView dados={pei} onEdit={pei.statisAtivo && onEditarPei ? onEditarPei : undefined} />
+                    <PeiView
+                      dados={pei}
+                      onEdit={pei.statusAtivo && onEditarPei ? onEditarPei : undefined}
+                      onDelete={onDeletePei}
+                      onAtivar={onAtivarPei}
+                    />
 
                     <div className="planejamento-pea-container">
                       <div className="planejamento-lista-header">
@@ -595,6 +626,13 @@ function AlunoPlanejamento({
                                         Período: {exibir(pea.semestreAno)}
                                         {" · "}
                                         Docente: {exibir(pea.docente)}
+                                        {typeof pea.status === "boolean" && (
+                                          <>
+                                            {" · "}
+                                            Situação:{" "}
+                                            {pea.status ? "Ativo" : "Inativo"}
+                                          </>
+                                        )}
                                       </span>
                                     </span>
 
@@ -616,7 +654,27 @@ function AlunoPlanejamento({
                                 >
                                   {peaExpandido && (
                                     <>
-                                      <PeaView dados={pea} />
+                                      <PeaView
+                                        dados={pea}
+                                        onEdit={
+                                          pei.statusAtivo &&
+                                          pea.status !== false &&
+                                          !pea.somenteVisualizacao &&
+                                          onEditarPea
+                                            ? () => onEditarPea(pea, pei, aluno)
+                                            : undefined
+                                        }
+                                        onDelete={
+                                          !pea.somenteVisualizacao
+                                            ? onDeletePea
+                                            : undefined
+                                        }
+                                        onAtivar={
+                                          !pea.somenteVisualizacao
+                                            ? onAtivarPea
+                                            : undefined
+                                        }
+                                      />
 
                                       <div className="planejamento-rai-container">
                                         <div className="planejamento-lista-header">
@@ -696,6 +754,16 @@ function AlunoPlanejamento({
                                                           {formatarData(
                                                             rai.data,
                                                           )}
+                                                          {typeof rai.statusAtivo ===
+                                                            "boolean" && (
+                                                            <>
+                                                              {" · "}
+                                                              Situação:{" "}
+                                                              {rai.statusAtivo
+                                                                ? "Ativo"
+                                                                : "Inativo"}
+                                                            </>
+                                                          )}
                                                         </span>
                                                       </span>
 
@@ -721,8 +789,21 @@ function AlunoPlanejamento({
                                                       <RaiView
                                                         dados={rai}
                                                         onEdit={
-                                                          (onEditarRai && pei.statusAtivo) ? () => onEditarRai(rai, pei,pea, aluno) : undefined
+                                                          onEditarRai &&
+                                                          pei.statusAtivo &&
+                                                          pea.status !== false &&
+                                                          rai.statusAtivo !== false
+                                                            ? () =>
+                                                                onEditarRai(
+                                                                  rai,
+                                                                  pei,
+                                                                  pea,
+                                                                  aluno,
+                                                                )
+                                                            : undefined
                                                         }
+                                                        onDelete={onDeleteRai}
+                                                        onAtivar={onAtivarRai}
                                                       />
                                                     )}
                                                   </div>
@@ -733,7 +814,7 @@ function AlunoPlanejamento({
                                         )}
 
                                         
-                                        {pei.statusAtivo && !pea.somenteVisualizacao && (
+                                        {pei.statusAtivo && pea.status === true && !pea.somenteVisualizacao && listaRais.length <= 0 && (
                                           <button
                                             type="button"
                                             className="planejamento-botao-principal"

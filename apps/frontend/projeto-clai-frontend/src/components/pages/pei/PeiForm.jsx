@@ -1,4 +1,8 @@
 import FormTextarea from "../../forms/FormTextarea";
+import {
+  getApiErrorMessage,
+  getInvalidFields,
+} from "../../../utils/apiErrors";
 
 import "./PeiForm.css";
 
@@ -41,16 +45,28 @@ export default function PeiForm({
     ...VALORES_PADRAO,
     ...initialValues,
   };
-  const errorResponse = errors?.response?.data || {};
-
+  const invalidFields = getInvalidFields(errors);
   const fieldErrors =
-    errorResponse?.invalidFields || errors?.invalidFields || errors || {};
+    Object.keys(invalidFields).length > 0
+      ? invalidFields
+      : errors?.invalidFields ||
+        (errors &&
+        typeof errors === "object" &&
+        !errors.response &&
+        !(errors instanceof Error)
+          ? errors
+          : {});
 
-  const errorMessage =
-    errorResponse?.detail ||
-    (typeof errors === "string"
+  const errorMessage = !errors
+    ? ""
+    : typeof errors === "string"
       ? errors
-      : errors?.detail || errors?.message || "");
+      : errors?.response || errors?.isAxiosError || errors instanceof Error
+        ? getApiErrorMessage(errors, {
+            fallback: "Não foi possível salvar os dados do PEI.",
+            notFoundMessage: "PEI não encontrado.",
+          })
+        : errors?.detail || errors?.message || "";
   const handleChange = (event) => {
     onChange?.(event);
   };
@@ -181,7 +197,8 @@ export default function PeiForm({
             disabled={isLoading}
             rows={5}
             error={
-              fieldErrors.conhecimentosHabilidadesCapacidadesInteressesNecessidades
+              fieldErrors.conhecimentosHabilidadesCapacidadesInteressesNecessidades ||
+              fieldErrors.conhecimentosHabilidadesInteresses
             }
           />
         </FormSection>
@@ -214,7 +231,10 @@ export default function PeiForm({
             onChange={handleChange}
             disabled={isLoading}
             rows={6}
-            error={fieldErrors.propostasAdaptacoesCurriculares}
+            error={
+              fieldErrors.propostasAdaptacoesCurriculares ||
+              fieldErrors.propostasAdaptacoes
+            }
           />
 
           <div className="pei-document-note">

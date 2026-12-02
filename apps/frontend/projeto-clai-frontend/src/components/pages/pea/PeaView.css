@@ -104,13 +104,21 @@
 
 .pea-view-rodape {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 12px;
   margin-top: 24px;
   padding-top: 16px;
   border-top: 1px solid #e5e7eb;
 }
 
-.pea-view-btn-editar {
+.pea-view-rodape:empty {
+  display: none;
+}
+
+.pea-view-btn-editar,
+.pea-view-btn-arquivar,
+.pea-view-btn-ativar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -130,6 +138,39 @@
   background-color: #f0fdf4;
   border-color: #00523d;
   color: #00523d;
+}
+
+.pea-view-btn-arquivar {
+  color: #dc2626;
+}
+
+.pea-view-btn-arquivar .action-icon {
+  color: #dc2626;
+}
+
+.pea-view-btn-arquivar:hover {
+  background-color: #fef2f2;
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+
+.pea-view-btn-arquivar:hover .action-icon {
+  color: #b91c1c;
+}
+
+.pea-view-btn-ativar {
+  background-color: #00523d;
+  border-color: #00523d;
+  color: #ffffff;
+}
+
+.pea-view-btn-ativar .action-icon {
+  color: #ffffff;
+}
+
+.pea-view-btn-ativar:hover {
+  background-color: #00402e;
+  border-color: #00402e;
 }
 
 .action-icon {

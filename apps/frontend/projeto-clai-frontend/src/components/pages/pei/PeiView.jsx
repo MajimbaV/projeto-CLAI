@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { HiOutlinePencilAlt } from "react-icons/hi";
+import {
+  HiOutlineArchive,
+  HiOutlineCheck,
+  HiOutlinePencilAlt,
+} from "react-icons/hi";
 import { Can } from "../../auth/Can";
 
 import "./PeiView.css";
@@ -73,17 +77,25 @@ const SecaoMetadados = ({ dados = {} }) => {
   );
 };
 
-export default function PeiView({ dados, onEdit }) {
+export default function PeiView({ dados, onEdit, onDelete, onAtivar }) {
   if (!dados) {
     return <p>Nenhum dado encontrado.</p>;
   }
 
+  const podeEditar =
+    dados.statusAtivo !== false && typeof onEdit === "function";
+  const podeArquivar =
+    dados.statusAtivo === true && typeof onDelete === "function";
+  const podeAtivar =
+    dados.statusAtivo === false && typeof onAtivar === "function";
+  const exibirRodape = podeEditar || podeArquivar || podeAtivar;
+
   const conhecimentosHabilidades =
-    dados.conhecimentosHabilidadesCapacidadesInteressesNecessidades ||
-    dados.conhecimentosHabilidadesInteresses ||
+    dados.conhecimentosHabilidadesInteresses ??
+    dados.conhecimentosHabilidadesCapacidadesInteressesNecessidades ??
     dados.conhecimentosHabilidadesCapacidadesInteresses;
   const propostasAdaptacoes =
-    dados.propostasAdaptacoesCurriculares || dados.propostasAdaptacoes;
+    dados.propostasAdaptacoes ?? dados.propostasAdaptacoesCurriculares;
 
   return (
     <div className="pei-view-container">
@@ -168,19 +180,47 @@ export default function PeiView({ dados, onEdit }) {
         </p>
       </SecaoSanfona>
 
-      {onEdit && typeof onEdit === "function" && (
-        <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
-          <div className="pei-view-rodape">
-            <button
-              type="button"
-              className="pei-view-btn-editar"
-              onClick={() => onEdit(dados)}
-            >
-              <HiOutlinePencilAlt className="action-icon" />
-              <span>Editar este PEI</span>
-            </button>
-          </div>
-        </Can>
+      {exibirRodape && (
+        <div className="pei-view-rodape">
+          {podeArquivar && (
+            <Can roles={["CLAI_ADMIN"]}>
+              <button
+                type="button"
+                className="pei-view-btn-arquivar"
+                onClick={() => onDelete(dados)}
+              >
+                <HiOutlineArchive className="action-icon" />
+                <span>Arquivar PEI</span>
+              </button>
+            </Can>
+          )}
+
+          {podeAtivar && (
+            <Can roles={["CLAI_ADMIN"]}>
+              <button
+                type="button"
+                className="pei-view-btn-ativar"
+                onClick={() => onAtivar(dados)}
+              >
+                <HiOutlineCheck className="action-icon" />
+                <span>Ativar PEI</span>
+              </button>
+            </Can>
+          )}
+
+          {podeEditar && (
+            <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
+              <button
+                type="button"
+                className="pei-view-btn-editar"
+                onClick={() => onEdit(dados)}
+              >
+                <HiOutlinePencilAlt className="action-icon" />
+                <span>Editar este PEI</span>
+              </button>
+            </Can>
+          )}
+        </div>
       )}
     </div>
   );

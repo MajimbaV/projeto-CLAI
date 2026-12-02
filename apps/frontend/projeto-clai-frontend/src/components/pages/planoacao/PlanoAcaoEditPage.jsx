@@ -37,16 +37,23 @@ function PlanoAcaoEditPage() {
     error: errorUpdate,
   } = useUpdatePlanoAcao(id);
 
+  function voltarAoPlanejamento(matriculaRetorno) {
+    if (matriculaRetorno) {
+      navigate(`/planejamento/alunos/${encodeURIComponent(matriculaRetorno)}`, {
+        state: { abaAtiva: "plano-acao" },
+      });
+      return;
+    }
+
+    navigate("/planejamento/alunos");
+  }
+
   function handleSubmit(payload) {
     updatePlano(payload, {
       onSuccess: () => {
         notifySuccess("Plano de Ação atualizado com sucesso!");
         const matriculaRetorno = planoAtual?.matricula || matriculaOrigem;
-        if (matriculaRetorno) {
-          navigate(`/planejamento/alunos/${encodeURIComponent(matriculaRetorno)}`);
-        } else {
-          navigate("/planejamento/alunos");
-        }
+        voltarAoPlanejamento(matriculaRetorno);
       },
       onError: (error) => {
         console.error("Erro ao atualizar Plano de Ação:", error);
@@ -56,11 +63,7 @@ function PlanoAcaoEditPage() {
 
   function handleCancel() {
     const matriculaRetorno = planoAtual?.matricula || matriculaOrigem;
-    if (matriculaRetorno) {
-      navigate(`/planejamento/alunos/${encodeURIComponent(matriculaRetorno)}`);
-    } else {
-      navigate("/planejamento/alunos");
-    }
+    voltarAoPlanejamento(matriculaRetorno);
   }
 
   if (isLoadingPlano) {
@@ -78,7 +81,7 @@ function PlanoAcaoEditPage() {
         <button
           type="button"
           className="plano-acao-btn-cancel"
-          onClick={() => navigate("/planejamento/alunos")}
+          onClick={() => voltarAoPlanejamento(matriculaOrigem)}
           style={{ marginTop: "16px" }}
         >
           Voltar para o planejamento

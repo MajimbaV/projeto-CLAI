@@ -132,13 +132,22 @@
 
 .rai-view-rodape {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  padding-top: 4px;
+  gap: 12px;
+  padding-top: 8px;
 }
 
-.rai-view-btn-editar {
+.rai-view-rodape:empty {
+  display: none;
+}
+
+.rai-view-btn-editar,
+.rai-view-btn-arquivar,
+.rai-view-btn-ativar {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   padding: 8px 12px;
   border: 1px solid #d1d5db;
@@ -150,13 +159,47 @@
   cursor: pointer;
   transition:
     background-color 0.2s,
-    border-color 0.2s;
+    border-color 0.2s,
+    color 0.2s;
 }
 
 .rai-view-btn-editar:hover {
   border-color: #00523d;
   background: #f9fafb;
   color: #00523d;
+}
+
+.rai-view-btn-arquivar {
+  color: #dc2626;
+}
+
+.rai-view-btn-arquivar .action-icon {
+  color: #dc2626;
+}
+
+.rai-view-btn-arquivar:hover {
+  background-color: #fef2f2;
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+
+.rai-view-btn-arquivar:hover .action-icon {
+  color: #b91c1c;
+}
+
+.rai-view-btn-ativar {
+  background-color: #00523d;
+  border-color: #00523d;
+  color: #ffffff;
+}
+
+.rai-view-btn-ativar .action-icon {
+  color: #ffffff;
+}
+
+.rai-view-btn-ativar:hover {
+  background-color: #00402e;
+  border-color: #00402e;
 }
 
 @media (max-width: 640px) {

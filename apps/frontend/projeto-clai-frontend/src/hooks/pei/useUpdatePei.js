@@ -1,18 +1,39 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { putPei } from '../../services/PeiServiceMock';
+import { putPei } from '../../services/PeiService';
 
 export function useUpdatePei(id) {
-    const queryCliente = useQueryClient()
+    const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (payload) => putPei(id, payload),
-        onSuccess: (data) => {
-            queryCliente.invalidateQueries({queryKey: ['peis', id]});
-            queryCliente.invalidateQueries({queryKey: ['peis']});
-            console.log('PEI atualizado com sucesso!', data);
+        mutationFn: (payload) => {
+            if (!id) {
+                return Promise.reject(new Error('Identificador do PEI inválido.'));
+            }
+
+            return putPei(id, payload);
         },
-        onError: (error) => {
-            console.error('Erro ao atualizar PEI:', error.response?.data || error.message || error);
-        }
-    })
+        onSuccess: (updatedPei) => {
+            if (id && updatedPei) {
+                queryClient.setQueryData(['peis', id], updatedPei);
+            }
+
+            if (updatedPei?.id) {
+                queryClient.setQueriesData({ queryKey: ['peis'] }, (oldData) => {
+                    if (!oldData || !Array.isArray(oldData.content)) {
+                        return oldData;
+                    }
+
+                    return {
+                        ...oldData,
+                        content: oldData.content.map((item) =>
+                            item?.id === updatedPei.id ? { ...item, ...updatedPei } : item,
+                        ),
+                    };
+                });
+            }
+
+            queryClient.invalidateQueries({ queryKey: ['peis', id] });
+            queryClient.invalidateQueries({ queryKey: ['peis'] });
+        },
+    });
 }

@@ -186,7 +186,19 @@ public class PeaService {
         public void deletePea(UUID id) {
             Pea pea = buscarOuFalhar(id);
             validarOwnership(pea);
+            validarPeaAtivo(pea, "arquivar o documento");
             pea.setStatus(false);
             peaRepository.save(pea);
+        }
+
+        @Transactional(rollbackFor = Exception.class)
+        public PeaResponseDto ativarPea(UUID id) {
+            Pea pea = buscarOuFalhar(id);
+            validarOwnership(pea);
+            validarPeaInativo(pea, "ativar o documento");
+            pea.setStatus(true);
+            peaRepository.save(pea);
+
+            return PeaMapper.entityToResponse(pea);
         }
     }
