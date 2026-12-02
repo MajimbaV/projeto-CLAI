@@ -1,6 +1,10 @@
 import { useState } from "react";
 import FormField from "../../forms/FormField";
 import FormTextarea from "../../forms/FormTextarea";
+import {
+  getApiErrorMessage,
+  getInvalidFields,
+} from "../../../utils/apiErrors";
 import "./PeaForm.css";
 
 const VALORES_PADRAO = {
@@ -105,9 +109,22 @@ function PeaFormContent({
   const alunoId = aluno?.id ?? defaultValues?.alunoId ?? formData.alunoId;
   const peiId = pei?.id ?? defaultValues?.peiId ?? formData.peiId;
 
-  const mensagemErro = error?.detail || error?.message || "";
+  const invalidFieldsApi = getInvalidFields(error);
+  const invalidFields =
+    Object.keys(invalidFieldsApi).length > 0
+      ? invalidFieldsApi
+      : error?.invalidFields || {};
 
-  const invalidFields = error?.invalidFields || {};
+  const mensagemErro = !error
+    ? ""
+    : typeof error === "string"
+      ? error
+      : error?.response || error?.isAxiosError || error instanceof Error
+        ? getApiErrorMessage(error, {
+            fallback: "Não foi possível salvar os dados do PEA.",
+            notFoundMessage: "PEA não encontrado.",
+          })
+        : error?.detail || error?.message || "";
 
   function handleChange(event) {
     const { name, value } = event.target;
