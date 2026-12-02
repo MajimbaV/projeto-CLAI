@@ -24,6 +24,7 @@ import EditPeiPage from "./components/pages/pei/EditPeiPage";
 import NewPeiPage from "./components/pages/pei/NewPeiPage";
 
 import AddPeaPage from "./components/pages/pea/AddPeaPage";
+import EditPeaPage from "./components/pages/pea/EditPeaPage";
 import AddRaiPage from "./components/pages/rai/AddRaiPage";
 import EditRaiPage from "./components/pages/rai/EditRaiPage";
 
@@ -86,6 +87,8 @@ function App() {
         <Route element={<ProtectedRoute allowedRoles={["CLAI_ADMIN", "CLAI_USER", "PROFESSOR"]} />}>
         {/* Rotas do PEA */}
           <Route path="planejamento/alunos/:matricula/pei/:peiId/pea/novo" element={<AddPeaPage />} />
+          <Route path="planejamento/alunos/:matricula/pei/:peiId/pea/:peaId/editar" element={<EditPeaPage />} />
+          <Route path="planejamento/pea/:id/editar" element={<EditPeaPage />} />
 
           {/* Rotas do RAI */}
           <Route path="planejamento/alunos/:matricula/pei/:peiId/pea/:peaId/rai/novo" element={<AddRaiPage />} />
