@@ -5,13 +5,16 @@ export async function postPei(data) {
     return response.data;
 }
 
-export async function getPeis({ page = 0, size = 20, sort = 'id,asc', filters } = {}) {
-    for (const key in filters) {
-        if (filters[key] === "" || filters[key] === null || filters[key] === undefined) {
-            delete filters[key];
+export async function getPeis({ page = 0, size = 20, sort = 'id,asc', filters = {} } = {}) {
+    const cleanFilters = {};
+
+    for (const [key, value] of Object.entries(filters || {})) {
+        if (value !== "" && value !== null && value !== undefined) {
+            cleanFilters[key] = value;
         }
     }
-    const response = await api.get('/peis', { params: { page, size, sort, ...filters } });
+
+    const response = await api.get('/peis', { params: { page, size, sort, ...cleanFilters } });
     return response.data;
 }
 
