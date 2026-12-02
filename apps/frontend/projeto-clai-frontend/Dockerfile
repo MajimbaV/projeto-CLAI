@@ -9,7 +9,11 @@ RUN npm install -g serve
 
 COPY . .
 
-RUN npm run build
+ARG VITE_API_URL
+RUN if [ -z "$VITE_API_URL" ]; then \
+      echo "VITE_API_URL must be set when building the frontend." >&2; \
+      exit 1; \
+    fi && npm run build
 
 EXPOSE 5173
 
