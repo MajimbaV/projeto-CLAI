@@ -50,6 +50,8 @@ function AlunoPlanejamento({
   onNovoEstudoCaso,
   onNovoPlanoAcao,
   onEditarEstudoCaso,
+  onDeleteEstudoCaso,
+  onAtivarEstudoCaso,
   onEditarPlanoAcao,
   onNovoPei,
   onEditarPei,
@@ -285,7 +287,12 @@ function AlunoPlanejamento({
                 hidden={!expandido}
               >
                 {expandido && (
-                  <EstudoCasoView dados={estudo} onEdit={estudo.situacaoEstudoDeCaso == "VALIDO" && onEditarEstudoCaso ? onEditarEstudoCaso : undefined} />
+                  <EstudoCasoView
+                    dados={estudo}
+                    onEdit={estudo.situacaoEstudoDeCaso === "VALIDO" && onEditarEstudoCaso ? onEditarEstudoCaso : undefined}
+                    onDelete={onDeleteEstudoCaso}
+                    onAtivar={onAtivarEstudoCaso}
+                  />
                 )}
               </div>
             </article>

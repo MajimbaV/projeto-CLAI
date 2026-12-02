@@ -12,6 +12,8 @@ import { useAtivarPei } from "../../../hooks/pei/useAtivarPei";
 import { useGetPeasByMatricula } from "../../../hooks/pea/useGetPeasByMatricula";
 import { useGetRaisByMatricula } from "../../../hooks/rai/useGetRaisByMatricula";
 import { useGetEstudosCasoByMatricula } from "../../../hooks/estudo-caso/useGetEstudosCasoByMatricula";
+import { useDesativarEstudoCaso } from "../../../hooks/estudo-caso/useDesativarEstudoCaso";
+import { useAtivarEstudoCaso } from "../../../hooks/estudo-caso/useAtivarEstudoCaso";
 import { getApiErrorMessage } from "../../../utils/apiErrors";
 
 
@@ -85,10 +87,16 @@ function AlunoPlanejamentoPage() {
 
   const { mutate: desativarPei, isPending: isDesativandoPei } = useDesativarPei();
   const { mutate: ativarPei, isPending: isAtivandoPei } = useAtivarPei();
+  const { mutate: desativarEstudoCaso, isPending: isDesativandoEstudoCaso } = useDesativarEstudoCaso();
+  const { mutate: ativarEstudoCaso, isPending: isAtivandoEstudoCaso } = useAtivarEstudoCaso();
 
   const [modalDesativarPeiAberto, setModalDesativarPeiAberto] = useState(false);
   const [modalAtivarPeiAberto, setModalAtivarPeiAberto] = useState(false);
   const [peiSelecionado, setPeiSelecionado] = useState(null);
+
+  const [modalDesativarEstudoCasoAberto, setModalDesativarEstudoCasoAberto] = useState(false);
+  const [modalAtivarEstudoCasoAberto, setModalAtivarEstudoCasoAberto] = useState(false);
+  const [estudoCasoSelecionado, setEstudoCasoSelecionado] = useState(null);
 
   const {
     data: aluno,
@@ -405,9 +413,94 @@ function AlunoPlanejamentoPage() {
     setPeiSelecionado(null);
   }
 
+  function handleSolicitarDesativacaoEstudoCaso(estudo) {
+    setEstudoCasoSelecionado(estudo);
+    setModalDesativarEstudoCasoAberto(true);
+  }
+
+  function handleConfirmarDesativacaoEstudoCaso() {
+    const idEstudo =
+      estudoCasoSelecionado?.id ??
+      estudoCasoSelecionado?._id ??
+      estudoCasoSelecionado?.estudoCasoId ??
+      estudoCasoSelecionado?.idEstudoCaso;
+
+    if (!idEstudo || isDesativandoEstudoCaso) return;
+
+    desativarEstudoCaso(idEstudo, {
+      onSuccess: () => {
+        setModalDesativarEstudoCasoAberto(false);
+        setEstudoCasoSelecionado(null);
+        showSuccessToast("Estudo de caso arquivado com sucesso!");
+      },
+      onError: (error) => {
+        setModalDesativarEstudoCasoAberto(false);
+        setEstudoCasoSelecionado(null);
+        showErrorToast(
+          `Erro ao arquivar estudo de caso: ${getApiErrorMessage(error, {
+            fallback: "Erro desconhecido.",
+            notFoundMessage: "Estudo de caso não encontrado.",
+          })}`,
+        );
+      },
+    });
+  }
+
+  function handleCancelarDesativacaoEstudoCaso() {
+    setModalDesativarEstudoCasoAberto(false);
+    setEstudoCasoSelecionado(null);
+  }
+
+  function handleSolicitarAtivacaoEstudoCaso(estudo) {
+    setEstudoCasoSelecionado(estudo);
+    setModalAtivarEstudoCasoAberto(true);
+  }
+
+  function handleConfirmarAtivacaoEstudoCaso() {
+    const idEstudo =
+      estudoCasoSelecionado?.id ??
+      estudoCasoSelecionado?._id ??
+      estudoCasoSelecionado?.estudoCasoId ??
+      estudoCasoSelecionado?.idEstudoCaso;
+
+    if (!idEstudo || isAtivandoEstudoCaso) return;
+
+    ativarEstudoCaso(idEstudo, {
+      onSuccess: () => {
+        setModalAtivarEstudoCasoAberto(false);
+        setEstudoCasoSelecionado(null);
+        showSuccessToast("Estudo de caso ativado com sucesso!");
+      },
+      onError: (error) => {
+        setModalAtivarEstudoCasoAberto(false);
+        setEstudoCasoSelecionado(null);
+        showErrorToast(
+          `Erro ao ativar estudo de caso: ${getApiErrorMessage(error, {
+            fallback: "Erro desconhecido.",
+            notFoundMessage: "Estudo de caso não encontrado.",
+          })}`,
+        );
+      },
+    });
+  }
+
+  function handleCancelarAtivacaoEstudoCaso() {
+    setModalAtivarEstudoCasoAberto(false);
+    setEstudoCasoSelecionado(null);
+  }
+
   const identificadorPeiSelecionado = peiSelecionado?.id ?? peiSelecionado?._id;
   const rotuloPeiSelecionado = identificadorPeiSelecionado
     ? `#${identificadorPeiSelecionado.toString().slice(-6)}`
+    : "selecionado";
+
+  const identificadorEstudoSelecionado =
+    estudoCasoSelecionado?.id ??
+    estudoCasoSelecionado?._id ??
+    estudoCasoSelecionado?.estudoCasoId ??
+    estudoCasoSelecionado?.idEstudoCaso;
+  const rotuloEstudoSelecionado = identificadorEstudoSelecionado
+    ? `#${identificadorEstudoSelecionado.toString().slice(-6)}`
     : "selecionado";
 
   return (
@@ -430,6 +523,8 @@ function AlunoPlanejamentoPage() {
         onDeletePei={handleSolicitarDesativacaoPei}
         onAtivarPei={handleSolicitarAtivacaoPei}
         onEditarEstudoCaso={editarEstudoCaso}
+        onDeleteEstudoCaso={handleSolicitarDesativacaoEstudoCaso}
+        onAtivarEstudoCaso={handleSolicitarAtivacaoEstudoCaso}
         onEditarPlanoAcao={editarPlanoAcao}
       />
 
@@ -451,6 +546,26 @@ function AlunoPlanejamentoPage() {
         cancelText="Cancelar"
         onConfirm={handleConfirmarAtivacaoPei}
         onCancel={handleCancelarAtivacaoPei}
+      />
+
+      <ConfirmModal
+        isOpen={modalDesativarEstudoCasoAberto}
+        title="Arquivar Estudo de Caso"
+        message={`Tem certeza que deseja arquivar o Estudo de Caso ${rotuloEstudoSelecionado}?`}
+        confirmText="Arquivar"
+        cancelText="Cancelar"
+        onConfirm={handleConfirmarDesativacaoEstudoCaso}
+        onCancel={handleCancelarDesativacaoEstudoCaso}
+      />
+
+      <ConfirmModal
+        isOpen={modalAtivarEstudoCasoAberto}
+        title="Ativar Estudo de Caso"
+        message={`Tem certeza que deseja ativar o Estudo de Caso ${rotuloEstudoSelecionado}?`}
+        confirmText="Ativar"
+        cancelText="Cancelar"
+        onConfirm={handleConfirmarAtivacaoEstudoCaso}
+        onCancel={handleCancelarAtivacaoEstudoCaso}
       />
     </>
   );
