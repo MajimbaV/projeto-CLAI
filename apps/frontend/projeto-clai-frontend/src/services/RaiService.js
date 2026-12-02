@@ -26,3 +26,13 @@ export async function putRai(id, data) {
     const response = await api.put(`/rais/${id}`, data);
     return response.data;
 }
+
+export async function desativarRai(id) {
+    const response = await api.delete(`/rais/${id}`);
+    return response.data;
+}
+
+export async function ativarRai(id) {
+    const response = await api.patch(`/rais/${id}/ativar`);
+    return response.data;
+}
