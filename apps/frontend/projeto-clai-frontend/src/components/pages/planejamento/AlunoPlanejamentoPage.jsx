@@ -6,6 +6,8 @@ import { ConfirmModal } from "../../modal/confirmationDialog/ConfirmModal";
 import { useToast } from "../../../hooks/useToast";
 import { useGetAlunoByMatricula } from "../../../hooks/aluno/useGetAlunoByMatricula";
 import { useGetPlanosAcaoByMatricula } from "../../../hooks/plano-acao/useGetPlanosAcaoByMatricula";
+import { useDesativarPlanoAcao } from "../../../hooks/plano-acao/useDesativarPlanoAcao";
+import { useAtivarPlanoAcao } from "../../../hooks/plano-acao/useAtivarPlanoAcao";
 import { useGetPeisByMatricula } from "../../../hooks/pei/useGetPeisByMatricula";
 import { useDesativarPei } from "../../../hooks/pei/useDesativarPei";
 import { useAtivarPei } from "../../../hooks/pei/useAtivarPei";
@@ -89,6 +91,8 @@ function AlunoPlanejamentoPage() {
   const { mutate: ativarPei, isPending: isAtivandoPei } = useAtivarPei();
   const { mutate: desativarEstudoCaso, isPending: isDesativandoEstudoCaso } = useDesativarEstudoCaso();
   const { mutate: ativarEstudoCaso, isPending: isAtivandoEstudoCaso } = useAtivarEstudoCaso();
+  const { mutate: desativarPlanoAcao, isPending: isDesativandoPlanoAcao } = useDesativarPlanoAcao();
+  const { mutate: ativarPlanoAcao, isPending: isAtivandoPlanoAcao } = useAtivarPlanoAcao();
 
   const [modalDesativarPeiAberto, setModalDesativarPeiAberto] = useState(false);
   const [modalAtivarPeiAberto, setModalAtivarPeiAberto] = useState(false);
@@ -97,6 +101,10 @@ function AlunoPlanejamentoPage() {
   const [modalDesativarEstudoCasoAberto, setModalDesativarEstudoCasoAberto] = useState(false);
   const [modalAtivarEstudoCasoAberto, setModalAtivarEstudoCasoAberto] = useState(false);
   const [estudoCasoSelecionado, setEstudoCasoSelecionado] = useState(null);
+
+  const [modalDesativarPlanoAcaoAberto, setModalDesativarPlanoAcaoAberto] = useState(false);
+  const [modalAtivarPlanoAcaoAberto, setModalAtivarPlanoAcaoAberto] = useState(false);
+  const [planoAcaoSelecionado, setPlanoAcaoSelecionado] = useState(null);
 
   const {
     data: aluno,
@@ -489,6 +497,80 @@ function AlunoPlanejamentoPage() {
     setEstudoCasoSelecionado(null);
   }
 
+  function handleSolicitarDesativacaoPlanoAcao(plano) {
+    setPlanoAcaoSelecionado(plano);
+    setModalDesativarPlanoAcaoAberto(true);
+  }
+
+  function handleConfirmarDesativacaoPlanoAcao() {
+    const idPlano =
+      planoAcaoSelecionado?.id ??
+      planoAcaoSelecionado?._id ??
+      planoAcaoSelecionado?.planoAcaoId;
+
+    if (!idPlano || isDesativandoPlanoAcao) return;
+
+    desativarPlanoAcao(idPlano, {
+      onSuccess: () => {
+        setModalDesativarPlanoAcaoAberto(false);
+        setPlanoAcaoSelecionado(null);
+        showSuccessToast("Plano de Ação arquivado com sucesso!");
+      },
+      onError: (error) => {
+        setModalDesativarPlanoAcaoAberto(false);
+        setPlanoAcaoSelecionado(null);
+        showErrorToast(
+          `Erro ao arquivar Plano de Ação: ${getApiErrorMessage(error, {
+            fallback: "Erro desconhecido.",
+            notFoundMessage: "Plano de Ação não encontrado.",
+          })}`,
+        );
+      },
+    });
+  }
+
+  function handleCancelarDesativacaoPlanoAcao() {
+    setModalDesativarPlanoAcaoAberto(false);
+    setPlanoAcaoSelecionado(null);
+  }
+
+  function handleSolicitarAtivacaoPlanoAcao(plano) {
+    setPlanoAcaoSelecionado(plano);
+    setModalAtivarPlanoAcaoAberto(true);
+  }
+
+  function handleConfirmarAtivacaoPlanoAcao() {
+    const idPlano =
+      planoAcaoSelecionado?.id ??
+      planoAcaoSelecionado?._id ??
+      planoAcaoSelecionado?.planoAcaoId;
+
+    if (!idPlano || isAtivandoPlanoAcao) return;
+
+    ativarPlanoAcao(idPlano, {
+      onSuccess: () => {
+        setModalAtivarPlanoAcaoAberto(false);
+        setPlanoAcaoSelecionado(null);
+        showSuccessToast("Plano de Ação ativado com sucesso!");
+      },
+      onError: (error) => {
+        setModalAtivarPlanoAcaoAberto(false);
+        setPlanoAcaoSelecionado(null);
+        showErrorToast(
+          `Erro ao ativar Plano de Ação: ${getApiErrorMessage(error, {
+            fallback: "Erro desconhecido.",
+            notFoundMessage: "Plano de Ação não encontrado.",
+          })}`,
+        );
+      },
+    });
+  }
+
+  function handleCancelarAtivacaoPlanoAcao() {
+    setModalAtivarPlanoAcaoAberto(false);
+    setPlanoAcaoSelecionado(null);
+  }
+
   const identificadorPeiSelecionado = peiSelecionado?.id ?? peiSelecionado?._id;
   const rotuloPeiSelecionado = identificadorPeiSelecionado
     ? `#${identificadorPeiSelecionado.toString().slice(-6)}`
@@ -501,6 +583,14 @@ function AlunoPlanejamentoPage() {
     estudoCasoSelecionado?.idEstudoCaso;
   const rotuloEstudoSelecionado = identificadorEstudoSelecionado
     ? `#${identificadorEstudoSelecionado.toString().slice(-6)}`
+    : "selecionado";
+
+  const identificadorPlanoSelecionado =
+    planoAcaoSelecionado?.id ??
+    planoAcaoSelecionado?._id ??
+    planoAcaoSelecionado?.planoAcaoId;
+  const rotuloPlanoSelecionado = identificadorPlanoSelecionado
+    ? `#${identificadorPlanoSelecionado.toString().slice(-6)}`
     : "selecionado";
 
   return (
@@ -526,6 +616,8 @@ function AlunoPlanejamentoPage() {
         onDeleteEstudoCaso={handleSolicitarDesativacaoEstudoCaso}
         onAtivarEstudoCaso={handleSolicitarAtivacaoEstudoCaso}
         onEditarPlanoAcao={editarPlanoAcao}
+        onDeletePlanoAcao={handleSolicitarDesativacaoPlanoAcao}
+        onAtivarPlanoAcao={handleSolicitarAtivacaoPlanoAcao}
       />
 
       <ConfirmModal
@@ -566,6 +658,26 @@ function AlunoPlanejamentoPage() {
         cancelText="Cancelar"
         onConfirm={handleConfirmarAtivacaoEstudoCaso}
         onCancel={handleCancelarAtivacaoEstudoCaso}
+      />
+
+      <ConfirmModal
+        isOpen={modalDesativarPlanoAcaoAberto}
+        title="Arquivar Plano de Ação"
+        message={`Tem certeza que deseja arquivar o Plano de Ação ${rotuloPlanoSelecionado}?`}
+        confirmText="Arquivar"
+        cancelText="Cancelar"
+        onConfirm={handleConfirmarDesativacaoPlanoAcao}
+        onCancel={handleCancelarDesativacaoPlanoAcao}
+      />
+
+      <ConfirmModal
+        isOpen={modalAtivarPlanoAcaoAberto}
+        title="Ativar Plano de Ação"
+        message={`Tem certeza que deseja ativar o Plano de Ação ${rotuloPlanoSelecionado}?`}
+        confirmText="Ativar"
+        cancelText="Cancelar"
+        onConfirm={handleConfirmarAtivacaoPlanoAcao}
+        onCancel={handleCancelarAtivacaoPlanoAcao}
       />
     </>
   );

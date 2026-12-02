@@ -53,6 +53,8 @@ function AlunoPlanejamento({
   onDeleteEstudoCaso,
   onAtivarEstudoCaso,
   onEditarPlanoAcao,
+  onDeletePlanoAcao,
+  onAtivarPlanoAcao,
   onNovoPei,
   onEditarPei,
   onDeletePei,
@@ -410,7 +412,12 @@ function AlunoPlanejamento({
                 hidden={!expandido}
               >
                 {expandido && (
-                  <PlanoAcaoView plano={plano} onEdit={plano.statusAtivo && onEditarPlanoAcao ? onEditarPlanoAcao : undefined} />
+                  <PlanoAcaoView
+                    plano={plano}
+                    onEdit={plano.statusAtivo && onEditarPlanoAcao ? onEditarPlanoAcao : undefined}
+                    onDelete={onDeletePlanoAcao}
+                    onAtivar={onAtivarPlanoAcao}
+                  />
                 )}
               </div>
             </article>
