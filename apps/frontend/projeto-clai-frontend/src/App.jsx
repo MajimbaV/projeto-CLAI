@@ -93,6 +93,7 @@ function App() {
           {/* Rotas do RAI */}
           <Route path="planejamento/alunos/:matricula/pei/:peiId/pea/:peaId/rai/novo" element={<AddRaiPage />} />
           <Route path="planejamento/alunos/:matricula/pei/:peiId/pea/:peaId/rai/:raiId/editar" element={<EditRaiPage />} />
+          <Route path="planejamento/rai/:id/editar" element={<EditRaiPage />} />
         </Route>
 
         {/* Dados Acadêmicos - Cursos */}
