@@ -777,7 +777,18 @@ function AlunoPlanejamento({
                                                       <RaiView
                                                         dados={rai}
                                                         onEdit={
-                                                          (onEditarRai && pei.statusAtivo) ? () => onEditarRai(rai, pei,pea, aluno) : undefined
+                                                          onEditarRai &&
+                                                          pei.statusAtivo &&
+                                                          pea.status !== false &&
+                                                          rai.statusAtivo !== false
+                                                            ? () =>
+                                                                onEditarRai(
+                                                                  rai,
+                                                                  pei,
+                                                                  pea,
+                                                                  aluno,
+                                                                )
+                                                            : undefined
                                                         }
                                                       />
                                                     )}
