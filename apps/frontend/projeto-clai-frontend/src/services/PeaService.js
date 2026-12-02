@@ -35,3 +35,13 @@ export async function putPea(id, data) {
     return response.data;
 }
 
+export async function desativarPea(id) {
+    const response = await api.delete(`/peas/${id}`);
+    return response.data;
+}
+
+export async function ativarPea(id) {
+    const response = await api.patch(`/peas/${id}/ativar`);
+    return response.data;
+}
+
