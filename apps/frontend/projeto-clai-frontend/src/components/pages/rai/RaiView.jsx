@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { HiOutlinePencilAlt } from "react-icons/hi";
+import {
+  HiOutlineArchive,
+  HiOutlineCheck,
+  HiOutlinePencilAlt,
+} from "react-icons/hi";
 import { Can } from "../../auth/Can";
 
 import { mapearParaRaiForm } from "../../../utils/RaiMapper";
@@ -87,10 +91,18 @@ function possuiDadosHabilidade(habilidade) {
   );
 }
 
-export default function RaiView({ dados, onEdit }) {
+export default function RaiView({ dados, onEdit, onDelete, onAtivar }) {
   if (!dados) {
     return <p className="rai-view-vazio">Nenhum dado encontrado.</p>;
   }
+
+  const podeEditar =
+    dados.statusAtivo !== false && typeof onEdit === "function";
+  const podeArquivar =
+    dados.statusAtivo === true && typeof onDelete === "function";
+  const podeAtivar =
+    dados.statusAtivo === false && typeof onAtivar === "function";
+  const exibirRodape = podeEditar || podeArquivar || podeAtivar;
 
   const dadosFormatados = mapearParaRaiForm(dados);
 
@@ -202,19 +214,47 @@ export default function RaiView({ dados, onEdit }) {
         </div>
       </SecaoSanfona>
 
-      {dados.statusAtivo !== false && typeof onEdit === "function" && (
-        <Can roles={["CLAI_ADMIN", "CLAI_USER", "PROFESSOR"]}>
-          <div className="rai-view-rodape">
-            <button
-              type="button"
-              className="rai-view-btn-editar"
-              onClick={() => onEdit(dadosFormatados)}
-            >
-              <HiOutlinePencilAlt className="action-icon" />
-              <span>Editar este RAI</span>
-            </button>
-          </div>
-        </Can>
+      {exibirRodape && (
+        <div className="rai-view-rodape">
+          {podeArquivar && (
+            <Can roles={["CLAI_ADMIN", "PROFESSOR"]}>
+              <button
+                type="button"
+                className="rai-view-btn-arquivar"
+                onClick={() => onDelete(dados)}
+              >
+                <HiOutlineArchive className="action-icon" />
+                <span>Arquivar RAI</span>
+              </button>
+            </Can>
+          )}
+
+          {podeAtivar && (
+            <Can roles={["CLAI_ADMIN", "PROFESSOR"]}>
+              <button
+                type="button"
+                className="rai-view-btn-ativar"
+                onClick={() => onAtivar(dados)}
+              >
+                <HiOutlineCheck className="action-icon" />
+                <span>Ativar RAI</span>
+              </button>
+            </Can>
+          )}
+
+          {podeEditar && (
+            <Can roles={["CLAI_ADMIN", "CLAI_USER", "PROFESSOR"]}>
+              <button
+                type="button"
+                className="rai-view-btn-editar"
+                onClick={() => onEdit(dadosFormatados)}
+              >
+                <HiOutlinePencilAlt className="action-icon" />
+                <span>Editar este RAI</span>
+              </button>
+            </Can>
+          )}
+        </div>
       )}
     </div>
   );
