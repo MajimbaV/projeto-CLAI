@@ -308,6 +308,28 @@ function AlunoPlanejamentoPage() {
     );
   }
 
+  function editarPea(pea, pei, aluno) {
+    const idPea = pea?.id ?? pea?._id;
+    const idPei = pei?.id ?? pei?._id ?? pea?.peiId;
+
+    if (!idPea || !idPei) return;
+
+    navigate(
+      `/planejamento/alunos/${encodeURIComponent(matricula)}/pei/${encodeURIComponent(idPei)}/pea/${encodeURIComponent(idPea)}/editar`,
+      {
+        state: {
+          aluno,
+          pei,
+          pea,
+          peiId: idPei,
+          peaId: idPea,
+          matriculaAluno: matricula,
+          returnTo: `/planejamento/alunos/${encodeURIComponent(matricula)}`,
+        },
+      },
+    );
+  }
+
   function novoRai(pei, pea, aluno) {
     const idPei = pei?.id ?? pei?._id;
     const idPea = pea?.id ?? pea?._id;
@@ -607,6 +629,7 @@ function AlunoPlanejamentoPage() {
         onNovoPlanoAcao={novoPlanoAcao}
         onNovoPei={novoPei}
         onNovoPea={novoPea}
+        onEditarPea={editarPea}
         onNovoRai={novoRai}
         onEditarRai={editarRai}
         onEditarPei={editarPei}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { HiOutlinePencilAlt } from "react-icons/hi";
+import { Can } from "../../auth/Can";
 
 import "./PeaView.css";
 
@@ -106,17 +107,19 @@ export default function PeaView({ dados, onEdit }) {
         </div>
       </SecaoSanfona>
 
-      {typeof onEdit === "function" && (
-        <div className="pea-view-rodape">
-          <button
-            type="button"
-            className="pea-view-btn-editar"
-            onClick={() => onEdit(dados)}
-          >
-            <HiOutlinePencilAlt className="action-icon" />
-            <span>Editar este PEA</span>
-          </button>
-        </div>
+      {dados.status !== false && typeof onEdit === "function" && (
+        <Can roles={["CLAI_ADMIN", "CLAI_USER", "PROFESSOR"]}>
+          <div className="pea-view-rodape">
+            <button
+              type="button"
+              className="pea-view-btn-editar"
+              onClick={() => onEdit(dados)}
+            >
+              <HiOutlinePencilAlt className="action-icon" />
+              <span>Editar este PEA</span>
+            </button>
+          </div>
+        </Can>
       )}
     </div>
   );
