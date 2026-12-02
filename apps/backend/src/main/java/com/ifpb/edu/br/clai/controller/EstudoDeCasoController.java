@@ -81,7 +81,7 @@ public class EstudoDeCasoController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('CLAI_ADMIN','CLAI_USER','PROFESSOR','USER_GERAL')")
     public ResponseEntity<EstudoDeCasoResponseDto> getEstudoDeCasoById(@PathVariable UUID id) {
-        EstudoDeCasoResponseDto response = estudoDeCasoService.getEstudoDeCasoById(id);
+        EstudoDeCasoResponseDto response = estudoDeCasoService.getEstudoDeCasoDtoById(id);
 
         return ResponseEntity.ok(response);
     }
