@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import AlunoPlanejamento from "./AlunoPlanejamento";
 import { useGetAlunoByMatricula } from "../../../hooks/aluno/useGetAlunoByMatricula";
@@ -74,11 +74,12 @@ function pendenciasDocumentos(documentos) {
 function AlunoPlanejamentoPage() {
   const { matricula } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const {
     data: aluno,
-    isLoadingAluno,
-    errorAluno,
+    isLoading: isLoadingAluno,
+    error: errorAluno,
   } = useGetAlunoByMatricula(matricula);
 
   const {
@@ -252,6 +253,7 @@ function AlunoPlanejamentoPage() {
         state: {
           pei,
           matricula,
+          returnTo: `/planejamento/alunos/${encodeURIComponent(matricula)}`,
         },
       },
     );
@@ -330,6 +332,7 @@ function AlunoPlanejamentoPage() {
       pendenciasDocumentos={pendenciasDocumentos(getDocumentos())}
       errors={getErrors()}
       loadings={getLoadings()}
+      abaInicial={location.state?.abaAtiva}
       onBack={() => navigate("/planejamento/alunos")}
       onNovoEstudoCaso={novoEstudoCaso}
       onNovoPlanoAcao={novoPlanoAcao}

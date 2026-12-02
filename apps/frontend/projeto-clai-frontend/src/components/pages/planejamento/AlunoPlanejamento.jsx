@@ -45,6 +45,7 @@ function AlunoPlanejamento({
   pendenciasDocumentos = {},
   errors = {},
   loadings = {},
+  abaInicial = "estudo-caso",
   onBack,
   onNovoEstudoCaso,
   onNovoPlanoAcao,
@@ -56,7 +57,11 @@ function AlunoPlanejamento({
   onNovoRai,
   onEditarRai,
 }) {
-  const [abaAtiva, setAbaAtiva] = useState("estudo-caso");
+  const [abaAtiva, setAbaAtiva] = useState(() =>
+    ABAS_PLANEJAMENTO.some((aba) => aba.id === abaInicial)
+      ? abaInicial
+      : "estudo-caso",
+  );
   const [estudosExpandidos, setEstudosExpandidos] = useState([]);
   const [planosExpandidos, setPlanosExpandidos] = useState([]);
   const [peisExpandidos, setPeisExpandidos] = useState([]);
@@ -514,7 +519,7 @@ function AlunoPlanejamento({
               >
                 {expandido && (
                   <div className="planejamento-pei-detalhes">
-                    <PeiView dados={pei} onEdit={pei.statisAtivo && onEditarPei ? onEditarPei : undefined} />
+                    <PeiView dados={pei} onEdit={pei.statusAtivo && onEditarPei ? onEditarPei : undefined} />
 
                     <div className="planejamento-pea-container">
                       <div className="planejamento-lista-header">

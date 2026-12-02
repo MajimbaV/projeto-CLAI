@@ -588,7 +588,12 @@ export default function EstudoCasoForm({
       onSuccess: () => {
         success("Estudo de caso atualizado com sucesso!"
         );
-        navigate(`/planejamento/alunos/${encodeURIComponent(obterMatricula(alunoSelecionado))}`);
+        navigate(
+          `/planejamento/alunos/${encodeURIComponent(obterMatricula(alunoSelecionado))}`,
+          {
+            state: { abaAtiva: "estudo-caso" },
+          },
+        );
       },
       });
 
