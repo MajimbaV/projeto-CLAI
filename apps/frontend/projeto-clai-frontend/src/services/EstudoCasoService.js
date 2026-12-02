@@ -36,3 +36,13 @@ export async function putEstudoCaso(id, data){
     const response = await api.put(`/estudos-de-caso/${id}`, data);
     return response.data;
 }
+
+export async function desativarEstudoCaso(id) {
+    const response = await api.delete(`/estudos-de-caso/${id}`);
+    return response.data;
+}
+
+export async function ativarEstudoCaso(id) {
+    const response = await api.patch(`/estudos-de-caso/${id}/ativar`);
+    return response.data;
+}
