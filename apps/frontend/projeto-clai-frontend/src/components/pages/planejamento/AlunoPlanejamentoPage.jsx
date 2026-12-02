@@ -12,6 +12,8 @@ import { useGetPeisByMatricula } from "../../../hooks/pei/useGetPeisByMatricula"
 import { useDesativarPei } from "../../../hooks/pei/useDesativarPei";
 import { useAtivarPei } from "../../../hooks/pei/useAtivarPei";
 import { useGetPeasByMatricula } from "../../../hooks/pea/useGetPeasByMatricula";
+import { useDesativarPea } from "../../../hooks/pea/useDesativarPea";
+import { useAtivarPea } from "../../../hooks/pea/useAtivarPea";
 import { useGetRaisByMatricula } from "../../../hooks/rai/useGetRaisByMatricula";
 import { useGetEstudosCasoByMatricula } from "../../../hooks/estudo-caso/useGetEstudosCasoByMatricula";
 import { useDesativarEstudoCaso } from "../../../hooks/estudo-caso/useDesativarEstudoCaso";
@@ -93,6 +95,8 @@ function AlunoPlanejamentoPage() {
   const { mutate: ativarEstudoCaso, isPending: isAtivandoEstudoCaso } = useAtivarEstudoCaso();
   const { mutate: desativarPlanoAcao, isPending: isDesativandoPlanoAcao } = useDesativarPlanoAcao();
   const { mutate: ativarPlanoAcao, isPending: isAtivandoPlanoAcao } = useAtivarPlanoAcao();
+  const { mutate: desativarPea, isPending: isDesativandoPea } = useDesativarPea();
+  const { mutate: ativarPea, isPending: isAtivandoPea } = useAtivarPea();
 
   const [modalDesativarPeiAberto, setModalDesativarPeiAberto] = useState(false);
   const [modalAtivarPeiAberto, setModalAtivarPeiAberto] = useState(false);
@@ -105,6 +109,10 @@ function AlunoPlanejamentoPage() {
   const [modalDesativarPlanoAcaoAberto, setModalDesativarPlanoAcaoAberto] = useState(false);
   const [modalAtivarPlanoAcaoAberto, setModalAtivarPlanoAcaoAberto] = useState(false);
   const [planoAcaoSelecionado, setPlanoAcaoSelecionado] = useState(null);
+
+  const [modalDesativarPeaAberto, setModalDesativarPeaAberto] = useState(false);
+  const [modalAtivarPeaAberto, setModalAtivarPeaAberto] = useState(false);
+  const [peaSelecionado, setPeaSelecionado] = useState(null);
 
   const {
     data: aluno,
@@ -593,6 +601,74 @@ function AlunoPlanejamentoPage() {
     setPlanoAcaoSelecionado(null);
   }
 
+  function handleSolicitarDesativacaoPea(pea) {
+    setPeaSelecionado(pea);
+    setModalDesativarPeaAberto(true);
+  }
+
+  function handleConfirmarDesativacaoPea() {
+    const idPea = peaSelecionado?.id ?? peaSelecionado?._id;
+
+    if (!idPea || isDesativandoPea) return;
+
+    desativarPea(idPea, {
+      onSuccess: () => {
+        setModalDesativarPeaAberto(false);
+        setPeaSelecionado(null);
+        showSuccessToast("PEA arquivado com sucesso!");
+      },
+      onError: (error) => {
+        setModalDesativarPeaAberto(false);
+        setPeaSelecionado(null);
+        showErrorToast(
+          `Erro ao arquivar PEA: ${getApiErrorMessage(error, {
+            fallback: "Erro desconhecido.",
+            notFoundMessage: "PEA não encontrado.",
+          })}`,
+        );
+      },
+    });
+  }
+
+  function handleCancelarDesativacaoPea() {
+    setModalDesativarPeaAberto(false);
+    setPeaSelecionado(null);
+  }
+
+  function handleSolicitarAtivacaoPea(pea) {
+    setPeaSelecionado(pea);
+    setModalAtivarPeaAberto(true);
+  }
+
+  function handleConfirmarAtivacaoPea() {
+    const idPea = peaSelecionado?.id ?? peaSelecionado?._id;
+
+    if (!idPea || isAtivandoPea) return;
+
+    ativarPea(idPea, {
+      onSuccess: () => {
+        setModalAtivarPeaAberto(false);
+        setPeaSelecionado(null);
+        showSuccessToast("PEA ativado com sucesso!");
+      },
+      onError: (error) => {
+        setModalAtivarPeaAberto(false);
+        setPeaSelecionado(null);
+        showErrorToast(
+          `Erro ao ativar PEA: ${getApiErrorMessage(error, {
+            fallback: "Erro desconhecido.",
+            notFoundMessage: "PEA não encontrado.",
+          })}`,
+        );
+      },
+    });
+  }
+
+  function handleCancelarAtivacaoPea() {
+    setModalAtivarPeaAberto(false);
+    setPeaSelecionado(null);
+  }
+
   const identificadorPeiSelecionado = peiSelecionado?.id ?? peiSelecionado?._id;
   const rotuloPeiSelecionado = identificadorPeiSelecionado
     ? `#${identificadorPeiSelecionado.toString().slice(-6)}`
@@ -615,6 +691,13 @@ function AlunoPlanejamentoPage() {
     ? `#${identificadorPlanoSelecionado.toString().slice(-6)}`
     : "selecionado";
 
+  const identificadorPeaSelecionado = peaSelecionado?.id ?? peaSelecionado?._id;
+  const rotuloPeaSelecionado =
+    peaSelecionado?.componenteCurricular ||
+    (identificadorPeaSelecionado
+      ? `#${identificadorPeaSelecionado.toString().slice(-6)}`
+      : "selecionado");
+
   return (
     <>
       <AlunoPlanejamento
@@ -630,6 +713,8 @@ function AlunoPlanejamentoPage() {
         onNovoPei={novoPei}
         onNovoPea={novoPea}
         onEditarPea={editarPea}
+        onDeletePea={handleSolicitarDesativacaoPea}
+        onAtivarPea={handleSolicitarAtivacaoPea}
         onNovoRai={novoRai}
         onEditarRai={editarRai}
         onEditarPei={editarPei}
@@ -701,6 +786,26 @@ function AlunoPlanejamentoPage() {
         cancelText="Cancelar"
         onConfirm={handleConfirmarAtivacaoPlanoAcao}
         onCancel={handleCancelarAtivacaoPlanoAcao}
+      />
+
+      <ConfirmModal
+        isOpen={modalDesativarPeaAberto}
+        title="Arquivar PEA"
+        message={`Tem certeza que deseja arquivar o Plano de Ensino Adaptado (${rotuloPeaSelecionado})?`}
+        confirmText="Arquivar"
+        cancelText="Cancelar"
+        onConfirm={handleConfirmarDesativacaoPea}
+        onCancel={handleCancelarDesativacaoPea}
+      />
+
+      <ConfirmModal
+        isOpen={modalAtivarPeaAberto}
+        title="Ativar PEA"
+        message={`Tem certeza que deseja ativar o Plano de Ensino Adaptado (${rotuloPeaSelecionado})?`}
+        confirmText="Ativar"
+        cancelText="Cancelar"
+        onConfirm={handleConfirmarAtivacaoPea}
+        onCancel={handleCancelarAtivacaoPea}
       />
     </>
   );

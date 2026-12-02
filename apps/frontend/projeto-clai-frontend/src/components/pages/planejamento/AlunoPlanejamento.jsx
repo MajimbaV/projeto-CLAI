@@ -61,6 +61,8 @@ function AlunoPlanejamento({
   onAtivarPei,
   onNovoPea,
   onEditarPea,
+  onDeletePea,
+  onAtivarPea,
   onNovoRai,
   onEditarRai,
 }) {
@@ -622,6 +624,13 @@ function AlunoPlanejamento({
                                         Período: {exibir(pea.semestreAno)}
                                         {" · "}
                                         Docente: {exibir(pea.docente)}
+                                        {typeof pea.status === "boolean" && (
+                                          <>
+                                            {" · "}
+                                            Situação:{" "}
+                                            {pea.status ? "Ativo" : "Inativo"}
+                                          </>
+                                        )}
                                       </span>
                                     </span>
 
@@ -651,6 +660,16 @@ function AlunoPlanejamento({
                                           !pea.somenteVisualizacao &&
                                           onEditarPea
                                             ? () => onEditarPea(pea, pei, aluno)
+                                            : undefined
+                                        }
+                                        onDelete={
+                                          !pea.somenteVisualizacao
+                                            ? onDeletePea
+                                            : undefined
+                                        }
+                                        onAtivar={
+                                          !pea.somenteVisualizacao
+                                            ? onAtivarPea
                                             : undefined
                                         }
                                       />
