@@ -28,7 +28,12 @@ export async function putPei(id, data) {
     return response.data;
 }
 
-export async function deletePei(id) {
+export async function desativarPei(id) {
     const response = await api.delete(`/peis/${id}`);
+    return response.data;
+}
+
+export async function ativarPei(id) {
+    const response = await api.patch(`/peis/${id}/ativar`);
     return response.data;
 }
