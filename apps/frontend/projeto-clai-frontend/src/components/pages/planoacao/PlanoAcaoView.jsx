@@ -1,3 +1,4 @@
+import { HiOutlineArchive, HiOutlineCheck } from "react-icons/hi";
 import EditImg from "../../../assets/Edit.png";
 import { Can } from "../../auth/Can";
 import "./PlanoAcaoView.css";
@@ -92,10 +93,17 @@ function formatarResposta(resposta) {
   return "Não informado";
 }
 
-function PlanoAcaoView({ plano, onEdit }) {
+function PlanoAcaoView({ plano, onEdit, onDelete, onAtivar }) {
   if (!plano) return null;
 
   const idPrefix = `plano-acao-view-${plano.id || "detalhe"}`;
+  const podeEditar =
+    plano.statusAtivo !== false && typeof onEdit === "function";
+  const podeArquivar =
+    plano.statusAtivo === true && typeof onDelete === "function";
+  const podeAtivar =
+    plano.statusAtivo === false && typeof onAtivar === "function";
+  const exibirRodape = podeEditar || podeArquivar || podeAtivar;
 
   return (
     <div className="plano-acao-view">
@@ -224,20 +232,48 @@ function PlanoAcaoView({ plano, onEdit }) {
         </div>
       </section>
 
-      {/* Ação de Edição no rodapé do componente (opcional) */}
-      {onEdit && typeof onEdit === "function" && (
-        <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
-          <div className="plano-acao-view-rodape">
-            <button
-              type="button"
-              className="plano-acao-view-btn-editar"
-              onClick={() => onEdit(plano)}
-            >
-              <img src={EditImg} alt="" />
-              <span>Editar este Plano de Ação</span>
-            </button>
-          </div>
-        </Can>
+      {/* Ações no rodapé do componente */}
+      {exibirRodape && (
+        <div className="plano-acao-view-rodape">
+          {podeArquivar && (
+            <Can roles={["CLAI_ADMIN"]}>
+              <button
+                type="button"
+                className="plano-acao-view-btn-arquivar"
+                onClick={() => onDelete(plano)}
+              >
+                <HiOutlineArchive className="action-icon" />
+                <span>Arquivar Plano de Ação</span>
+              </button>
+            </Can>
+          )}
+
+          {podeAtivar && (
+            <Can roles={["CLAI_ADMIN"]}>
+              <button
+                type="button"
+                className="plano-acao-view-btn-ativar"
+                onClick={() => onAtivar(plano)}
+              >
+                <HiOutlineCheck className="action-icon" />
+                <span>Ativar Plano de Ação</span>
+              </button>
+            </Can>
+          )}
+
+          {podeEditar && (
+            <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
+              <button
+                type="button"
+                className="plano-acao-view-btn-editar"
+                onClick={() => onEdit(plano)}
+              >
+                <img src={EditImg} alt="" />
+                <span>Editar este Plano de Ação</span>
+              </button>
+            </Can>
+          )}
+        </div>
       )}
     </div>
   );
