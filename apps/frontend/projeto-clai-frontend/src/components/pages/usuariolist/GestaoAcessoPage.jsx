@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import UsersList from './UsersList';
 import { useDesativarUsuario } from '../../../hooks/usuario/useDesativarUsuario';
 import { useAtivarUsuario } from '../../../hooks/usuario/useAtivarUsuario';
+import { useDeleteUsuario } from '../../../hooks/usuario/useDeleteUsuario';
 import { useToast } from '../../../hooks/useToast';
 import { getApiErrorMessage } from '../../../utils/apiErrors';
 import { ConfirmModal } from '../../modal/confirmationDialog/ConfirmModal';
@@ -11,9 +12,11 @@ function GestaoAcessoPage() {
     const navigate = useNavigate();
     const { mutate: desativarUsuario } = useDesativarUsuario();
     const { mutate: ativarUsuario } = useAtivarUsuario();
+    const { mutate: deleteUsuario } = useDeleteUsuario();
 
     const [modalDesativacaoAberto, setModalDesativacaoAberto] = useState(false);
     const [modalAtivacaoAberto, setModalAtivacaoAberto] = useState(false);
+    const [modalDelecaoAberto, setModalDelecaoAberto] = useState(false);
     const [usuarioSelecionado, setUsuarioSelecionado] = useState(null);
 
     const { success: showSuccessToast, error: showErrorToast } = useToast();
@@ -84,6 +87,39 @@ function GestaoAcessoPage() {
         setUsuarioSelecionado(null);
     }
 
+    function handleSolicitarDelecao(usuario) {
+        setUsuarioSelecionado(usuario);
+        setModalDelecaoAberto(true);
+    }
+
+    function handleConfirmarDelecao() {
+        if (usuarioSelecionado?.usuarioEmail) {
+            deleteUsuario(usuarioSelecionado.usuarioEmail, {
+                onSuccess: () => {
+                    showSuccessToast('Usuário deletado com sucesso!');
+                },
+                onError: (error) => {
+                    showErrorToast(
+                        `Erro ao deletar o usuário: ${getApiErrorMessage(error, {
+                            fallback: 'Erro desconhecido.',
+                            notFoundMessage: 'Usuário não encontrado.'
+                        })}`
+                    );
+                }
+            });
+        } else {
+            showErrorToast('E-mail do usuário não informado.');
+        }
+
+        setModalDelecaoAberto(false);
+        setUsuarioSelecionado(null);
+    }
+
+    function handleCancelarDelecao() {
+        setModalDelecaoAberto(false);
+        setUsuarioSelecionado(null);
+    }
+
     const nomeOuEmailSelecionado =
         usuarioSelecionado?.usuarioNome || usuarioSelecionado?.usuarioEmail;
 
@@ -95,6 +131,7 @@ function GestaoAcessoPage() {
                 onAdd={() => navigate('/usuarios/novo')}
                 onDesativar={handleSolicitarDesativacao}
                 onAtivar={handleSolicitarAtivacao}
+                onDelete={handleSolicitarDelecao}
             />
 
             <ConfirmModal
@@ -115,6 +152,16 @@ function GestaoAcessoPage() {
                 cancelText="Cancelar"
                 onConfirm={handleConfirmarAtivacao}
                 onCancel={handleCancelarAtivacao}
+            />
+
+            <ConfirmModal
+                isOpen={modalDelecaoAberto}
+                title="Deletar Usuário"
+                message={`Tem certeza que deseja deletar permanentemente o usuário ${nomeOuEmailSelecionado}?`}
+                confirmText="Deletar"
+                cancelText="Cancelar"
+                onConfirm={handleConfirmarDelecao}
+                onCancel={handleCancelarDelecao}
             />
         </>
     );

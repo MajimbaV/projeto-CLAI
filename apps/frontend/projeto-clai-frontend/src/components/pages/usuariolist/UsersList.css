@@ -173,6 +173,10 @@
   opacity: 1;
 }
 
+.usuario-action-buttons button:hover .usuario-delete-icon {
+  color: #dc2626;
+}
+
 .usuario-info {
   display: flex;
   flex-direction: column;

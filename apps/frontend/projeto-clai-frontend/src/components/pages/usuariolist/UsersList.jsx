@@ -3,7 +3,8 @@ import {
     HiChevronLeft,
     HiChevronRight,
     HiOutlineArchive,
-    HiOutlineCheck
+    HiOutlineCheck,
+    HiOutlineTrash
 } from 'react-icons/hi';
 import { USUARIO_ROLES } from '../../../constants/usuarioRoles';
 import { useGetUsuarios } from '../../../hooks/usuario/useGetUsuarios';
@@ -17,7 +18,7 @@ const rolesByValue = new Map(
     USUARIO_ROLES.map((role) => [role.value, role])
 );
 
-function UsersList({ onAdd, onDesativar, onAtivar }) {
+function UsersList({ onAdd, onDesativar, onAtivar, onDelete }) {
     const [page, setPage] = useState(1);
     const [tabAtual, setTabAtual] = useState('ativos');
     const { data, isLoading, isError, isFetching } = useGetUsuarios({
@@ -174,11 +175,7 @@ function UsersList({ onAdd, onDesativar, onAtivar }) {
                                         <th scope="col">Usuário</th>
                                         <th scope="col">Papéis</th>
                                         <th scope="col">Status</th>
-                                        <th scope="col">
-                                            {tabAtual === 'ativos'
-                                                ? 'Ações'
-                                                : 'Ativar'}
-                                        </th>
+                                        <th scope="col">Ações</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -236,21 +233,38 @@ function UsersList({ onAdd, onDesativar, onAtivar }) {
                                                                 />
                                                             </button>
                                                         ) : (
-                                                            <button
-                                                                type="button"
-                                                                title="Ativar usuário"
-                                                                aria-label={`Ativar ${usuario.usuarioNome || usuario.usuarioEmail || 'usuário'}`}
-                                                                onClick={() =>
-                                                                    onAtivar?.(
-                                                                        usuario
-                                                                    )
-                                                                }
-                                                            >
-                                                                <HiOutlineCheck
-                                                                    className="usuario-action-icon"
-                                                                    aria-hidden="true"
-                                                                />
-                                                            </button>
+                                                            <>
+                                                                <button
+                                                                    type="button"
+                                                                    title="Ativar usuário"
+                                                                    aria-label={`Ativar ${usuario.usuarioNome || usuario.usuarioEmail || 'usuário'}`}
+                                                                    onClick={() =>
+                                                                        onAtivar?.(
+                                                                            usuario
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <HiOutlineCheck
+                                                                        className="usuario-action-icon"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    title="Deletar usuário"
+                                                                    aria-label={`Deletar ${usuario.usuarioNome || usuario.usuarioEmail || 'usuário'}`}
+                                                                    onClick={() =>
+                                                                        onDelete?.(
+                                                                            usuario
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <HiOutlineTrash
+                                                                        className="usuario-action-icon usuario-delete-icon"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                </button>
+                                                            </>
                                                         )}
                                                     </div>
                                                 </td>
