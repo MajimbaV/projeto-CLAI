@@ -67,5 +67,20 @@ public class UsuarioController {
         return ResponseEntity.created(location).body(response);
     }
 
+    @DeleteMapping("/usuarios/email/{email}")
+    @PreAuthorize("hasRole('CLAI_ADMIN')")
+    public ResponseEntity<Void> desativarUsuarioByEmail(@PathVariable("email") String email){
+        usuarioService.inativarUsuario(email);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/usuarios/email/{email}/ativar")
+    @PreAuthorize("hasRole('CLAI_ADMIN')")
+    public ResponseEntity<UsuarioResponseDto> reativarUsuarioByEmail(@PathVariable("email") String email){
+        usuarioService.ativarUsuario(email);
+        UsuarioResponseDto response = usuarioService.buscarDtoPorEmail(email);
+        return ResponseEntity.ok(response);
+    }
+
 
 }
