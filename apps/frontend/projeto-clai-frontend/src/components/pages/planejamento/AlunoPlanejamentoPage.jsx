@@ -15,6 +15,8 @@ import { useGetPeasByMatricula } from "../../../hooks/pea/useGetPeasByMatricula"
 import { useDesativarPea } from "../../../hooks/pea/useDesativarPea";
 import { useAtivarPea } from "../../../hooks/pea/useAtivarPea";
 import { useGetRaisByMatricula } from "../../../hooks/rai/useGetRaisByMatricula";
+import { useDesativarRai } from "../../../hooks/rai/useDesativarRai";
+import { useAtivarRai } from "../../../hooks/rai/useAtivarRai";
 import { useGetEstudosCasoByMatricula } from "../../../hooks/estudo-caso/useGetEstudosCasoByMatricula";
 import { useDesativarEstudoCaso } from "../../../hooks/estudo-caso/useDesativarEstudoCaso";
 import { useAtivarEstudoCaso } from "../../../hooks/estudo-caso/useAtivarEstudoCaso";
@@ -97,6 +99,8 @@ function AlunoPlanejamentoPage() {
   const { mutate: ativarPlanoAcao, isPending: isAtivandoPlanoAcao } = useAtivarPlanoAcao();
   const { mutate: desativarPea, isPending: isDesativandoPea } = useDesativarPea();
   const { mutate: ativarPea, isPending: isAtivandoPea } = useAtivarPea();
+  const { mutate: desativarRai, isPending: isDesativandoRai } = useDesativarRai();
+  const { mutate: ativarRai, isPending: isAtivandoRai } = useAtivarRai();
 
   const [modalDesativarPeiAberto, setModalDesativarPeiAberto] = useState(false);
   const [modalAtivarPeiAberto, setModalAtivarPeiAberto] = useState(false);
@@ -113,6 +117,10 @@ function AlunoPlanejamentoPage() {
   const [modalDesativarPeaAberto, setModalDesativarPeaAberto] = useState(false);
   const [modalAtivarPeaAberto, setModalAtivarPeaAberto] = useState(false);
   const [peaSelecionado, setPeaSelecionado] = useState(null);
+
+  const [modalDesativarRaiAberto, setModalDesativarRaiAberto] = useState(false);
+  const [modalAtivarRaiAberto, setModalAtivarRaiAberto] = useState(false);
+  const [raiSelecionado, setRaiSelecionado] = useState(null);
 
   const {
     data: aluno,
@@ -669,6 +677,74 @@ function AlunoPlanejamentoPage() {
     setPeaSelecionado(null);
   }
 
+  function handleSolicitarDesativacaoRai(rai) {
+    setRaiSelecionado(rai);
+    setModalDesativarRaiAberto(true);
+  }
+
+  function handleConfirmarDesativacaoRai() {
+    const idRai = raiSelecionado?.id ?? raiSelecionado?._id;
+
+    if (!idRai || isDesativandoRai) return;
+
+    desativarRai(idRai, {
+      onSuccess: () => {
+        setModalDesativarRaiAberto(false);
+        setRaiSelecionado(null);
+        showSuccessToast("RAI arquivado com sucesso!");
+      },
+      onError: (error) => {
+        setModalDesativarRaiAberto(false);
+        setRaiSelecionado(null);
+        showErrorToast(
+          `Erro ao arquivar RAI: ${getApiErrorMessage(error, {
+            fallback: "Erro desconhecido.",
+            notFoundMessage: "RAI não encontrado.",
+          })}`,
+        );
+      },
+    });
+  }
+
+  function handleCancelarDesativacaoRai() {
+    setModalDesativarRaiAberto(false);
+    setRaiSelecionado(null);
+  }
+
+  function handleSolicitarAtivacaoRai(rai) {
+    setRaiSelecionado(rai);
+    setModalAtivarRaiAberto(true);
+  }
+
+  function handleConfirmarAtivacaoRai() {
+    const idRai = raiSelecionado?.id ?? raiSelecionado?._id;
+
+    if (!idRai || isAtivandoRai) return;
+
+    ativarRai(idRai, {
+      onSuccess: () => {
+        setModalAtivarRaiAberto(false);
+        setRaiSelecionado(null);
+        showSuccessToast("RAI ativado com sucesso!");
+      },
+      onError: (error) => {
+        setModalAtivarRaiAberto(false);
+        setRaiSelecionado(null);
+        showErrorToast(
+          `Erro ao ativar RAI: ${getApiErrorMessage(error, {
+            fallback: "Erro desconhecido.",
+            notFoundMessage: "RAI não encontrado.",
+          })}`,
+        );
+      },
+    });
+  }
+
+  function handleCancelarAtivacaoRai() {
+    setModalAtivarRaiAberto(false);
+    setRaiSelecionado(null);
+  }
+
   const identificadorPeiSelecionado = peiSelecionado?.id ?? peiSelecionado?._id;
   const rotuloPeiSelecionado = identificadorPeiSelecionado
     ? `#${identificadorPeiSelecionado.toString().slice(-6)}`
@@ -698,6 +774,11 @@ function AlunoPlanejamentoPage() {
       ? `#${identificadorPeaSelecionado.toString().slice(-6)}`
       : "selecionado");
 
+  const identificadorRaiSelecionado = raiSelecionado?.id ?? raiSelecionado?._id;
+  const rotuloRaiSelecionado = identificadorRaiSelecionado
+    ? `#${identificadorRaiSelecionado.toString().slice(-6)}`
+    : "selecionado";
+
   return (
     <>
       <AlunoPlanejamento
@@ -717,6 +798,8 @@ function AlunoPlanejamentoPage() {
         onAtivarPea={handleSolicitarAtivacaoPea}
         onNovoRai={novoRai}
         onEditarRai={editarRai}
+        onDeleteRai={handleSolicitarDesativacaoRai}
+        onAtivarRai={handleSolicitarAtivacaoRai}
         onEditarPei={editarPei}
         onDeletePei={handleSolicitarDesativacaoPei}
         onAtivarPei={handleSolicitarAtivacaoPei}
@@ -806,6 +889,26 @@ function AlunoPlanejamentoPage() {
         cancelText="Cancelar"
         onConfirm={handleConfirmarAtivacaoPea}
         onCancel={handleCancelarAtivacaoPea}
+      />
+
+      <ConfirmModal
+        isOpen={modalDesativarRaiAberto}
+        title="Arquivar RAI"
+        message={`Tem certeza que deseja arquivar o Relatório de Acompanhamento Individualizado ${rotuloRaiSelecionado}?`}
+        confirmText="Arquivar"
+        cancelText="Cancelar"
+        onConfirm={handleConfirmarDesativacaoRai}
+        onCancel={handleCancelarDesativacaoRai}
+      />
+
+      <ConfirmModal
+        isOpen={modalAtivarRaiAberto}
+        title="Ativar RAI"
+        message={`Tem certeza que deseja ativar o Relatório de Acompanhamento Individualizado ${rotuloRaiSelecionado}?`}
+        confirmText="Ativar"
+        cancelText="Cancelar"
+        onConfirm={handleConfirmarAtivacaoRai}
+        onCancel={handleCancelarAtivacaoRai}
       />
     </>
   );

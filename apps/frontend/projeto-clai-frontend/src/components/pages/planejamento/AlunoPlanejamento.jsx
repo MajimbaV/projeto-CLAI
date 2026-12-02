@@ -65,6 +65,8 @@ function AlunoPlanejamento({
   onAtivarPea,
   onNovoRai,
   onEditarRai,
+  onDeleteRai,
+  onAtivarRai,
 }) {
   const [abaAtiva, setAbaAtiva] = useState(() =>
     ABAS_PLANEJAMENTO.some((aba) => aba.id === abaInicial)
@@ -752,6 +754,16 @@ function AlunoPlanejamento({
                                                           {formatarData(
                                                             rai.data,
                                                           )}
+                                                          {typeof rai.statusAtivo ===
+                                                            "boolean" && (
+                                                            <>
+                                                              {" · "}
+                                                              Situação:{" "}
+                                                              {rai.statusAtivo
+                                                                ? "Ativo"
+                                                                : "Inativo"}
+                                                            </>
+                                                          )}
                                                         </span>
                                                       </span>
 
@@ -790,6 +802,8 @@ function AlunoPlanejamento({
                                                                 )
                                                             : undefined
                                                         }
+                                                        onDelete={onDeleteRai}
+                                                        onAtivar={onAtivarRai}
                                                       />
                                                     )}
                                                   </div>
@@ -809,9 +823,18 @@ function AlunoPlanejamento({
                                               identificadorPea == null ||
                                               pea.somenteVisualizacao
                                             }
-                                            onClick={listaRais.length <= 0 ? () => {
-                                              onNovoRai?.(pei, pea, aluno)
-                                            } : () => showErrorToast("Este PEA já possui um RAI cadastrado. Não é possível cadastrar mais de um RAI por PEA.") }
+                                            onClick={
+                                              !listaRais.some(
+                                                (rai) => rai.statusAtivo === true,
+                                              )
+                                                ? () => {
+                                                    onNovoRai?.(pei, pea, aluno);
+                                                  }
+                                                : () =>
+                                                    showErrorToast(
+                                                      "Este PEA já possui um RAI ativo cadastrado. Desative o atual antes de cadastrar um novo.",
+                                                    )
+                                            }
                                           >
                                             <span aria-hidden="true">+</span>
                                             Adicionar RAI
