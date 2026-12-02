@@ -86,14 +86,14 @@ public class EstudoDeCasoController {
         return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping("{id}")
+    @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('CLAI_ADMIN')")
     public ResponseEntity<Void> arquivarEstudoDeCaso(@PathVariable("id") UUID id){
         estudoDeCasoService.arquivarEstudoDeCaso(id);
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("{id}/ativar")
+    @PatchMapping("/{id}/ativar")
     @PreAuthorize("hasAnyRole('CLAI_ADMIN')")
     public ResponseEntity<EstudoDeCasoResponseDto> ativarEstudoDeCaso(@PathVariable("id") UUID id){
         EstudoDeCasoResponseDto response = estudoDeCasoService.ativarEstudoDeCaso(id);
