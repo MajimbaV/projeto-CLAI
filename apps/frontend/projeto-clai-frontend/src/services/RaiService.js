@@ -21,3 +21,8 @@ export async function getRaiById(id) {
     const response = await api.get(`/rais/${id}`);
     return response.data;
 }
+
+export async function putRai(id, data) {
+    const response = await api.put(`/rais/${id}`, data);
+    return response.data;
+}
