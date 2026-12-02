@@ -1,4 +1,4 @@
-import { stringParaEnum } from './conversors';
+import { stringParaEnum } from './conversors.js';
 
 
 const TIPOS_RELACIONAMENTO = {
@@ -91,11 +91,13 @@ function mapearAspectoParaForm(aspecto, tiposLegados, outrosLegado, comentarioLe
 }
 
 function mapearAspectoParaDTO(tipos, outros, comentario, opcoes) {
+  const tiposConvertidos = (Array.isArray(tipos) ? tipos : [])
+    .map((tipo) => paraEnumBackend(tipo, opcoes))
+    .filter((tipo) => tipo !== null);
+
   return {
-    tipos: (Array.isArray(tipos) ? tipos : [])
-      .map((tipo) => paraEnumBackend(tipo, opcoes))
-      .filter((tipo) => tipo !== null),
-    outros: outros || null,
+    tipos: tiposConvertidos,
+    outros: tiposConvertidos.includes('OUTROS') ? (outros || null) : null,
     comentario: comentario || null,
   };
 }
@@ -122,43 +124,44 @@ function normalizarHabilidadeParaDTO(habilidade = {}) {
   };
 }
 
-export function mapearParaRaiForm(raiDTO = {}) {
+export function mapearParaRaiForm(raiDTO) {
+  const dados = raiDTO ?? {};
   const relacionamento = mapearAspectoParaForm(
-    raiDTO.relacionamento,
-    raiDTO.relacionamento,
-    raiDTO.relacionamentoOutro,
-    raiDTO.comentarioRelacionamento,
+    dados.relacionamento,
+    dados.relacionamento,
+    dados.relacionamentoOutro,
+    dados.comentarioRelacionamento,
     TIPOS_RELACIONAMENTO,
   );
   const habilidadesCognitivas = mapearAspectoParaForm(
-    raiDTO.habilidadesCognitivas,
-    raiDTO.habilidadesCognitivas,
-    raiDTO.habilidadesCognitivasOutro,
-    raiDTO.comentarioHabilidadesCognitivas,
+    dados.habilidadesCognitivas,
+    dados.habilidadesCognitivas,
+    dados.habilidadesCognitivasOutro,
+    dados.comentarioHabilidadesCognitivas,
     TIPOS_HABILIDADES_COGNITIVAS,
   );
   const habilidadesSocioemocionais = mapearAspectoParaForm(
-    raiDTO.habilidadesSocioemocionais,
-    raiDTO.habilidadesSocioemocionais,
-    raiDTO.habilidadesSocioemocionaisOutro,
-    raiDTO.comentarioHabilidadesSocioemocionais,
+    dados.habilidadesSocioemocionais,
+    dados.habilidadesSocioemocionais,
+    dados.habilidadesSocioemocionaisOutro,
+    dados.comentarioHabilidadesSocioemocionais,
     TIPOS_HABILIDADES_SOCIOEMOCIONAIS,
   );
-  const habilidades = Array.isArray(raiDTO.habilidadesDesenvolvidas)
-    ? raiDTO.habilidadesDesenvolvidas
-    : raiDTO.habilidadesCompetencias;
+  const habilidades = Array.isArray(dados.habilidadesDesenvolvidas)
+    ? dados.habilidadesDesenvolvidas
+    : dados.habilidadesCompetencias;
 
   return {
-    id: raiDTO.id ?? '',
-    alunoId: raiDTO.alunoId ?? '',
-    peiId: raiDTO.peiId ?? '',
-    peaId: raiDTO.peaId ?? '',
-    alunoNome: raiDTO.alunoNome ?? '',
-    alunoMatricula: raiDTO.alunoMatricula ?? '',
-    curso: raiDTO.curso ?? '',
-    componenteCurricular: raiDTO.componenteCurricular ?? '',
-    periodoLetivo: raiDTO.semestreAno ?? raiDTO.periodoLetivo ?? '',
-    docente: raiDTO.docente ?? '',
+    id: dados.id ?? '',
+    alunoId: dados.alunoId ?? '',
+    peiId: dados.peiId ?? '',
+    peaId: dados.peaId ?? '',
+    alunoNome: dados.alunoNome ?? '',
+    alunoMatricula: dados.alunoMatricula ?? '',
+    curso: dados.curso ?? '',
+    componenteCurricular: dados.componenteCurricular ?? '',
+    periodoLetivo: dados.semestreAno ?? dados.periodoLetivo ?? '',
+    docente: dados.docente ?? '',
     relacionamento: relacionamento.tipos,
     relacionamentoOutro: relacionamento.outros,
     comentarioRelacionamento: relacionamento.comentario,
@@ -168,15 +171,56 @@ export function mapearParaRaiForm(raiDTO = {}) {
     habilidadesSocioemocionais: habilidadesSocioemocionais.tipos,
     habilidadesSocioemocionaisOutro: habilidadesSocioemocionais.outros,
     comentarioHabilidadesSocioemocionais: habilidadesSocioemocionais.comentario,
-    avancosGerais: raiDTO.avancosGerais ?? '',
-    dificuldadesAprendizagem: raiDTO.dificuldadesAprendizagem ?? '',
-    fatoresExternos: raiDTO.fatoresExternos ?? '',
+    avancosGerais: dados.avancosGerais ?? '',
+    dificuldadesAprendizagem: dados.dificuldadesAprendizagem ?? '',
+    fatoresExternos: dados.fatoresExternos ?? '',
     habilidadesCompetencias: Array.isArray(habilidades)
       ? habilidades.map(normalizarHabilidadeParaForm)
       : [],
-    parecer: raiDTO.parecer ?? '',
-    data: raiDTO.data ?? '',
-    statusAtivo: raiDTO.statusAtivo ?? true,
+    parecer: dados.parecer ?? '',
+    data: dados.data ?? '',
+    statusAtivo: dados.statusAtivo ?? true,
+  };
+}
+
+export function mapearParaRaiUpdateDTO(dadosRai = {}, alunoId, peaId) {
+  const dados = dadosRai ?? {};
+  const relacionamento = mapearAspectoParaDTO(
+    dados.relacionamento,
+    dados.relacionamentoOutro,
+    dados.comentarioRelacionamento,
+    TIPOS_RELACIONAMENTO,
+  );
+  const habilidadesCognitivas = mapearAspectoParaDTO(
+    dados.habilidadesCognitivas,
+    dados.habilidadesCognitivasOutro,
+    dados.comentarioHabilidadesCognitivas,
+    TIPOS_HABILIDADES_COGNITIVAS,
+  );
+  const habilidadesSocioemocionais = mapearAspectoParaDTO(
+    dados.habilidadesSocioemocionais,
+    dados.habilidadesSocioemocionaisOutro,
+    dados.comentarioHabilidadesSocioemocionais,
+    TIPOS_HABILIDADES_SOCIOEMOCIONAIS,
+  );
+  const habilidades = Array.isArray(dados.habilidadesCompetencias)
+    ? dados.habilidadesCompetencias
+    : dados.habilidadesDesenvolvidas;
+
+  return {
+    alunoId: alunoId ?? null,
+    peaId: peaId ?? null,
+    relacionamento,
+    habilidadesCognitivas,
+    habilidadesSocioemocionais,
+    avancosGerais: dados.avancosGerais || null,
+    dificuldadesAprendizagem: dados.dificuldadesAprendizagem || null,
+    fatoresExternos: dados.fatoresExternos || null,
+    habilidadesDesenvolvidas: Array.isArray(habilidades)
+      ? habilidades.map(normalizarHabilidadeParaDTO)
+      : [],
+    parecer: dados.parecer || null,
+    data: dados.data || null,
   };
 }
 
