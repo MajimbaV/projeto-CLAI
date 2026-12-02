@@ -800,7 +800,7 @@ function AlunoPlanejamento({
                                         )}
 
                                         
-                                        {pei.statusAtivo && !pea.somenteVisualizacao && (
+                                        {pei.statusAtivo && pea.status === true && !pea.somenteVisualizacao && (
                                           <button
                                             type="button"
                                             className="planejamento-botao-principal"
