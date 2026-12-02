@@ -1,35 +1,61 @@
 import { useState } from 'react';
-import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
+import {
+    HiChevronLeft,
+    HiChevronRight,
+    HiOutlineArchive,
+    HiOutlineCheck,
+    HiOutlineTrash
+} from 'react-icons/hi';
 import { USUARIO_ROLES } from '../../../constants/usuarioRoles';
 import { useGetUsuarios } from '../../../hooks/usuario/useGetUsuarios';
 import './UsersList.css';
 
 const PAGE_SIZE = 20;
+const FETCH_SIZE = 1000;
 const DEFAULT_SORT = 'nome,asc';
 
 const rolesByValue = new Map(
     USUARIO_ROLES.map((role) => [role.value, role])
 );
 
-function UsersList({ onAdd }) {
+function UsersList({ onAdd, onDesativar, onAtivar, onDelete }) {
     const [page, setPage] = useState(1);
-    const { data, isLoading, isError, isPlaceholderData } = useGetUsuarios({
-        page,
-        size: PAGE_SIZE,
+    const [tabAtual, setTabAtual] = useState('ativos');
+    const { data, isLoading, isError, isFetching } = useGetUsuarios({
+        page: 1,
+        size: FETCH_SIZE,
         sort: DEFAULT_SORT
     });
 
-    const usuarios = Array.isArray(data?.content) ? data.content : [];
-    const totalUsuarios = data?.totalElements ?? 0;
-    const totalPaginas = data?.totalPages ?? 0;
-    const isChangingPage = isPlaceholderData;
+    const todosUsuarios = Array.isArray(data?.content) ? data.content : [];
+    const usuariosFiltrados = todosUsuarios.filter((usuario) =>
+        tabAtual === 'ativos'
+            ? usuario.statusAtivo !== false
+            : usuario.statusAtivo === false
+    );
+    const totalUsuarios = usuariosFiltrados.length;
+    const totalPaginas = Math.ceil(totalUsuarios / PAGE_SIZE);
+    const currentPage = totalPaginas > 0 ? Math.min(page, totalPaginas) : 1;
+    const startIndex = (currentPage - 1) * PAGE_SIZE;
+    const usuarios = usuariosFiltrados.slice(
+        startIndex,
+        startIndex + PAGE_SIZE
+    );
+
+    function handleTabChange(tab) {
+        if (tab === tabAtual) {
+            return;
+        }
+
+        setTabAtual(tab);
+        setPage(1);
+    }
 
     function handlePageChange(nextPage) {
         if (
-            isChangingPage ||
             nextPage < 1 ||
             nextPage > totalPaginas ||
-            nextPage === page
+            nextPage === currentPage
         ) {
             return;
         }
@@ -87,7 +113,7 @@ function UsersList({ onAdd }) {
     return (
         <section className="usuario-list" aria-labelledby="usuario-list-title">
             <div className="usuario-list-header">
-                <h2 id="usuario-list-title" className="usuario-list-title">
+                <h2 id="usuario-list-title" className="header-text">
                     Usuários
                 </h2>
                 <button
@@ -101,7 +127,7 @@ function UsersList({ onAdd }) {
 
             <div
                 className="usuario-card"
-                aria-busy={isLoading || isChangingPage}
+                aria-busy={isLoading || isFetching}
             >
                 {isLoading ? (
                     <p className="usuario-loading-message" role="status">
@@ -113,6 +139,35 @@ function UsersList({ onAdd }) {
                     </p>
                 ) : (
                     <>
+                        <div
+                            className="usuario-filters"
+                            role="tablist"
+                            aria-label="Filtrar usuários por status"
+                        >
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={tabAtual === 'ativos'}
+                                onClick={() => handleTabChange('ativos')}
+                                className={
+                                    tabAtual === 'ativos' ? 'btn-ativo' : ''
+                                }
+                            >
+                                Ativos
+                            </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={tabAtual === 'inativos'}
+                                onClick={() => handleTabChange('inativos')}
+                                className={
+                                    tabAtual === 'inativos' ? 'btn-ativo' : ''
+                                }
+                            >
+                                Inativos
+                            </button>
+                        </div>
+
                         <div className="usuario-table-scroll">
                             <table className="usuario-table">
                                 <thead>
@@ -120,27 +175,19 @@ function UsersList({ onAdd }) {
                                         <th scope="col">Usuário</th>
                                         <th scope="col">Papéis</th>
                                         <th scope="col">Status</th>
+                                        <th scope="col">Ações</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {isChangingPage ? (
+                                    {usuarios.length === 0 ? (
                                         <tr>
                                             <td
-                                                colSpan={3}
-                                                className="usuario-loading-message"
-                                            >
-                                                <span role="status">
-                                                    Carregando página {page}...
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    ) : usuarios.length === 0 ? (
-                                        <tr>
-                                            <td
-                                                colSpan={3}
+                                                colSpan={4}
                                                 className="usuario-empty-message"
                                             >
-                                                Nenhum usuário foi cadastrado.
+                                                {tabAtual === 'ativos'
+                                                    ? 'Nenhum usuário ativo encontrado.'
+                                                    : 'Nenhum usuário inativo encontrado.'}
                                             </td>
                                         </tr>
                                     ) : (
@@ -166,6 +213,61 @@ function UsersList({ onAdd }) {
                                                         usuario.statusAtivo
                                                     )}
                                                 </td>
+                                                <td>
+                                                    <div className="usuario-action-buttons">
+                                                        {tabAtual ===
+                                                        'ativos' ? (
+                                                            <button
+                                                                type="button"
+                                                                title="Desativar usuário"
+                                                                aria-label={`Desativar ${usuario.usuarioNome || usuario.usuarioEmail || 'usuário'}`}
+                                                                onClick={() =>
+                                                                    onDesativar?.(
+                                                                        usuario
+                                                                    )
+                                                                }
+                                                            >
+                                                                <HiOutlineArchive
+                                                                    className="usuario-action-icon usuario-archive-icon"
+                                                                    aria-hidden="true"
+                                                                />
+                                                            </button>
+                                                        ) : (
+                                                            <>
+                                                                <button
+                                                                    type="button"
+                                                                    title="Ativar usuário"
+                                                                    aria-label={`Ativar ${usuario.usuarioNome || usuario.usuarioEmail || 'usuário'}`}
+                                                                    onClick={() =>
+                                                                        onAtivar?.(
+                                                                            usuario
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <HiOutlineCheck
+                                                                        className="usuario-action-icon"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    title="Deletar usuário"
+                                                                    aria-label={`Deletar ${usuario.usuarioNome || usuario.usuarioEmail || 'usuário'}`}
+                                                                    onClick={() =>
+                                                                        onDelete?.(
+                                                                            usuario
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <HiOutlineTrash
+                                                                        className="usuario-action-icon usuario-delete-icon"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                </button>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                </td>
                                             </tr>
                                         ))
                                     )}
@@ -174,11 +276,9 @@ function UsersList({ onAdd }) {
                         </div>
 
                         <div className="usuario-table-footer">
-                            {!isChangingPage && (
-                                <span className="usuario-footer-info">
-                                    Total de usuários: {totalUsuarios}
-                                </span>
-                            )}
+                            <span className="usuario-footer-info">
+                                Total de usuários: {totalUsuarios}
+                            </span>
 
                             {totalPaginas > 0 && (
                                 <nav
@@ -189,11 +289,9 @@ function UsersList({ onAdd }) {
                                         type="button"
                                         className="usuario-page-btn"
                                         onClick={() =>
-                                            handlePageChange(page - 1)
+                                            handlePageChange(currentPage - 1)
                                         }
-                                        disabled={
-                                            page <= 1 || isChangingPage
-                                        }
+                                        disabled={currentPage <= 1}
                                         aria-label="Página anterior"
                                     >
                                         <HiChevronLeft
@@ -210,7 +308,7 @@ function UsersList({ onAdd }) {
                                             key={pageNumber}
                                             type="button"
                                             className={`usuario-page-btn ${
-                                                page === pageNumber
+                                                currentPage === pageNumber
                                                     ? 'active'
                                                     : ''
                                             }`}
@@ -218,11 +316,10 @@ function UsersList({ onAdd }) {
                                                 handlePageChange(pageNumber)
                                             }
                                             disabled={
-                                                isChangingPage ||
-                                                page === pageNumber
+                                                currentPage === pageNumber
                                             }
                                             aria-current={
-                                                page === pageNumber
+                                                currentPage === pageNumber
                                                     ? 'page'
                                                     : undefined
                                             }
@@ -236,12 +333,9 @@ function UsersList({ onAdd }) {
                                         type="button"
                                         className="usuario-page-btn"
                                         onClick={() =>
-                                            handlePageChange(page + 1)
+                                            handlePageChange(currentPage + 1)
                                         }
-                                        disabled={
-                                            page >= totalPaginas ||
-                                            isChangingPage
-                                        }
+                                        disabled={currentPage >= totalPaginas}
                                         aria-label="Próxima página"
                                     >
                                         <HiChevronRight

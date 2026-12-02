@@ -3,32 +3,53 @@ import { Link } from "react-router-dom";
 import {
   HiArrowRight,
   HiOutlineAcademicCap,
+  HiOutlineUsers,
   HiOutlineClipboardList,
   HiOutlineUserGroup,
   HiOutlineDocumentAdd,
 } from "react-icons/hi";
+import { useAuth } from "../../../hooks/useAuth";
 import "./HomePage.css";
 
 const BonsaiScene = lazy(() => import("./BonsaiScene"));
+
+const ALL_ROLES = ["CLAI_ADMIN", "CLAI_USER", "PROFESSOR", "USER_GERAL"];
 
 const QUICK_LINKS = [
   {
     title: "Alunos",
     description: "Acesse cadastros e acompanhe os percursos dos estudantes.",
     to: "/alunos",
-    Icon: HiOutlineUserGroup,
+    Icon: HiOutlineUsers,
+    only_roles: ALL_ROLES,
   },
   {
     title: "Planejamento",
     description: "Organize os acompanhamentos e ações de apoio.",
     to: "/planejamento/alunos",
     Icon: HiOutlineClipboardList,
+    only_roles: ALL_ROLES,
   },
   {
     title: "Abrir Estudo de Caso",
     description: "Começe cadastrando um novo Estudo de Caso no sistema",
     to: "planejamento/estudos-de-caso/novo",
     Icon: HiOutlineDocumentAdd,
+    only_roles: ["CLAI_ADMIN", "CLAI_USER"],
+  },
+  {
+    title: "Gerenciar Acessos",
+    description: "Gerencie os acessos dos usuários ao sistema.",
+    to: "/usuarios",
+    Icon: HiOutlineUserGroup,
+    only_roles: ["CLAI_ADMIN"],
+  },
+  {
+    title: "Gerenciar Dados Acadêmicos",
+    description: "Gerencie os dados acadêmicos dos usuários.",
+    to: "/dados-academicos/cursos",
+    Icon: HiOutlineAcademicCap,
+    only_roles: ["CLAI_ADMIN"],
   },
 ];
 
@@ -41,6 +62,11 @@ function BonsaiLoadingPlaceholder() {
 }
 
 function Dashboard() {
+  const { hasRole } = useAuth();
+  const visibleQuickLinks = QUICK_LINKS.filter(({ only_roles }) =>
+    Array.isArray(only_roles) && hasRole(only_roles)
+  );
+
   return (
     <div className="home-page">
       <section className="home-hero" aria-labelledby="home-title">
@@ -79,8 +105,8 @@ function Dashboard() {
         </div>
 
         <div className="home-link-grid">
-          {QUICK_LINKS.map(({ title, description, to, Icon }) => (
-            <Link className="home-link-card" key={to} to={to}>
+          {visibleQuickLinks.map(({ title, description, to, Icon }, index) => (
+            <Link className="home-link-card" key={`${to}-${index}`} to={to}>
               <span className="home-link-icon" aria-hidden="true">
                 <Icon />
               </span>

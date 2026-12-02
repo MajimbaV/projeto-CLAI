@@ -15,3 +15,18 @@ export async function postUsuario(data) {
     const response = await api.post('/usuarios', data);
     return response.data;
 }
+
+export async function desativarUsuario(email) {
+    const response = await api.delete(`/usuarios/email/${email}`);
+    return response.data;
+}
+
+export async function ativarUsuario(email) {
+    const response = await api.patch(`/usuarios/email/${email}/ativar`);
+    return response.data;
+}
+
+export async function deleteUsuario(email) {
+    const response = await api.delete(`/usuarios/email/${email}/apagar`);
+    return response.data;
+}
