@@ -1,223 +1,453 @@
-import { useState } from "react";
+import { useMemo } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import RaiForm from "./RaiForm";
-
-import { getRaiById, putRai } from "../../../services/RaiServiceMock";
-
-import { getPeaById } from "../../../services/PeaServiceMock";
-import { getPeiById } from "../../../services/PeiServiceMock";
-
+import { useGetRai } from "../../../hooks/rai/useGetRai";
+import { useUpdateRai } from "../../../hooks/rai/useUpdateRai";
+import { useGetPea } from "../../../hooks/pea/useGetPea";
+import { useGetPei } from "../../../hooks/pei/useGetPei";
+import { useGetAlunoByMatricula } from "../../../hooks/aluno/useGetAlunoByMatricula";
 import { useToast } from "../../../hooks/useToast";
-import { mapearParaRaiForm } from "../../../utils/RaiMapper";
+import {
+  mapearParaRaiForm,
+  mapearParaRaiUpdateDTO,
+} from "../../../utils/RaiMapper";
+import {
+  getApiErrorMessage,
+  getHttpStatus,
+} from "../../../utils/apiErrors";
 
 export default function EditRaiPage() {
   const navigate = useNavigate();
   const location = useLocation();
-
   const {
-    matricula: matriculaParam,
-    peiId: peiIdParam,
-    peaId: peaIdParam,
+    id,
     raiId: raiIdParam,
+    matricula: matriculaParam,
   } = useParams();
 
-  const estado = location.state ?? {};
+  const { success: showSuccessToast } = useToast();
 
-  const raiId = raiIdParam ?? estado.raiId ?? estado.rai?.id;
+  const raiId = raiIdParam ?? id ?? "";
+  const hasValidRaiId = Boolean(typeof raiId === "string" ? raiId.trim() : raiId);
 
-  const rai = estado.rai ?? getRaiById(raiId);
+  const {
+    data: raiBuscado,
+    isLoading: isLoadingRai,
+    error: errorRai,
+    refetch: refetchRai,
+  } = useGetRai(raiId);
 
-  // Identifica o PEA associado ao relatório.
-  const peaId =
-    peaIdParam ?? estado.peaId ?? rai?.peaId ?? estado.pea?.id ?? "";
+  const peaIdAssociado = raiBuscado?.peaId ?? "";
 
-  const pea = peaId ? getPeaById(peaId) : null;
+  const {
+    data: peaBuscado,
+    isLoading: isLoadingPea,
+    error: errorPea,
+    refetch: refetchPea,
+  } = useGetPea(peaIdAssociado);
 
-  // Identifica o PEI associado ao PEA.
-  const peiId = peiIdParam ?? pea?.peiId ?? estado.peiId ?? rai?.peiId ?? "";
+  const peiIdAssociado = raiBuscado?.peiId ?? peaBuscado?.peiId ?? "";
 
-  const pei = peiId ? getPeiById(peiId) : null;
+  const {
+    data: peiBuscado,
+    isLoading: isLoadingPei,
+    error: errorPei,
+    refetch: refetchPei,
+  } = useGetPei(peiIdAssociado);
 
-  // Recupera os dados do estudante.
-  const alunoRecebido = estado.aluno ?? null;
+  const matriculaAssociada =
+    raiBuscado?.alunoMatricula ??
+    peiBuscado?.alunoMatricula ??
+    (raiBuscado && matriculaParam ? matriculaParam : "");
 
-  const aluno = alunoRecebido
-    ? {
-        ...alunoRecebido,
-        id: alunoRecebido.id ?? alunoRecebido._id ?? rai?.alunoId,
-      }
-    : pea && pei
-      ? {
-          id: pea.alunoId,
-          alunoNome: rai?.alunoNome ?? pei.alunoNome ?? "",
-          alunoMatricula:
-            rai?.alunoMatricula ??
-            pea.alunoMatricula ??
-            pei.alunoMatricula ??
-            "",
-          alunoCurso: rai?.curso ?? pei.alunoCurso ?? "",
-        }
-      : null;
+  const {
+    data: alunoBuscado,
+    isLoading: isLoadingAluno,
+    error: errorAluno,
+    refetch: refetchAluno,
+  } = useGetAlunoByMatricula(matriculaAssociada);
 
-  const matricula =
+  const {
+    mutate: updateRai,
+    isPending,
+    error: errorUpdate,
+  } = useUpdateRai(raiId);
+
+  const defaultValues = useMemo(() => {
+    if (!raiBuscado) return null;
+
+    const dadosForm = mapearParaRaiForm(raiBuscado);
+
+    return {
+      ...dadosForm,
+      alunoId: raiBuscado.alunoId ?? alunoBuscado?.id ?? "",
+      peiId: raiBuscado.peiId ?? peaBuscado?.peiId ?? peiBuscado?.id ?? "",
+      peaId: raiBuscado.peaId ?? peaBuscado?.id ?? "",
+      alunoNome:
+        alunoBuscado?.alunoNome ??
+        alunoBuscado?.nome ??
+        raiBuscado.alunoNome ??
+        "",
+      alunoMatricula:
+        alunoBuscado?.alunoMatricula ??
+        alunoBuscado?.matricula ??
+        raiBuscado.alunoMatricula ??
+        "",
+      curso:
+        alunoBuscado?.curso?.nomeCurso ??
+        alunoBuscado?.alunoCurso ??
+        (typeof alunoBuscado?.curso === "string" ? alunoBuscado.curso : "") ??
+        "",
+      componenteCurricular:
+        peaBuscado?.componenteCurricular ??
+        raiBuscado.componenteCurricular ??
+        "",
+      periodoLetivo: peaBuscado?.semestreAno ?? raiBuscado.semestreAno ?? "",
+      docente: peaBuscado?.docente ?? raiBuscado.docente ?? "",
+    };
+  }, [raiBuscado, peaBuscado, peiBuscado, alunoBuscado]);
+
+  const matriculaRetorno =
+    alunoBuscado?.alunoMatricula ??
+    raiBuscado?.alunoMatricula ??
+    peiBuscado?.alunoMatricula ??
     matriculaParam ??
-    estado.matriculaAluno ??
-    aluno?.alunoMatricula ??
-    aluno?.matricula ??
-    rai?.alunoMatricula ??
+    location.state?.matriculaAluno ??
     "";
 
-  const alunoId = aluno?.id ?? "";
+  function voltarAoPlanejamento({ abaAtiva } = {}) {
+    const state = abaAtiva ? { abaAtiva } : undefined;
 
-  // Confere se o relatório, o aluno, o PEI e o PEA pertencem
-  // à mesma associação.
-  const vinculosCoerentes = Boolean(
-    rai &&
-    pea &&
-    pei &&
-    alunoId &&
-    String(rai.peaId) === String(pea.id) &&
-    String(rai.peiId) === String(pei.id) &&
-    String(pea.peiId) === String(pei.id) &&
-    String(pea.alunoId) === String(alunoId) &&
-    String(pei.alunoId) === String(alunoId) &&
-    String(rai.alunoId) === String(alunoId) &&
-    (!peaIdParam || String(peaIdParam) === String(pea.id)) &&
-    (!peiIdParam || String(peiIdParam) === String(pei.id)),
-  );
-
-  const [isPending, setIsPending] = useState(false);
-  const [formError, setFormError] = useState(null);
-
-  const { success: showSuccessToast, error: showErrorToast } = useToast();
-
-  // Os dados originais do RAI têm prioridade sobre valores antigos
-  // eventualmente recebidos pelo estado de navegação.
-  const defaultValues = {
-    ...mapearParaRaiForm({
-      ...estado.defaultValues,
-      ...rai,
-    }),
-
-    alunoId,
-    peiId: pei?.id ?? "",
-    peaId: pea?.id ?? "",
-
-    alunoNome: aluno?.alunoNome ?? aluno?.nome ?? rai?.alunoNome ?? "",
-
-    alunoMatricula: matricula,
-
-    curso: aluno?.alunoCurso ?? rai?.curso ?? "",
-
-    componenteCurricular: pea?.componenteCurricular ?? "",
-
-    periodoLetivo: pea?.semestreAno ?? "",
-
-    docente: pea?.docente ?? "",
-
-    habilidadesCompetencias: Array.isArray(rai?.habilidadesCompetencias)
-      ? rai.habilidadesCompetencias.map((habilidade) => ({
-          habilidadeDesenvolvida: habilidade.habilidadeDesenvolvida ?? "",
-          nivelAprendizado: habilidade.nivelAprendizado ?? "",
-          observacoes: habilidade.observacoes ?? "",
-        }))
-      : [],
-  };
-
-  function voltarAoPlanejamento() {
-    if (estado.returnTo) {
-      navigate(estado.returnTo);
+    if (location.state?.returnTo) {
+      navigate(location.state.returnTo, state ? { state } : undefined);
       return;
     }
 
-    if (matricula) {
-      navigate(`/planejamento/alunos/${encodeURIComponent(matricula)}`);
+    if (matriculaRetorno) {
+      navigate(
+        `/planejamento/alunos/${encodeURIComponent(matriculaRetorno)}`,
+        state ? { state } : undefined,
+      );
       return;
     }
 
     navigate(-1);
   }
 
-  function handleSubmit(payload) {
-    setFormError(null);
-
-    if (!raiId || !payload.alunoId || !payload.peiId || !payload.peaId) {
-      const mensagem =
-        "Não foi possível identificar o RAI, o estudante, o PEI ou o PEA associado.";
-
-      setFormError(new Error(mensagem));
-      showErrorToast(mensagem);
+  function handleSubmit(formValues) {
+    if (isPending) {
       return;
     }
 
-    setIsPending(true);
-
-    try {
-      const raiAtualizado = putRai(raiId, payload);
-
-      if (!raiAtualizado) {
-        throw new Error("O RAI que você tentou editar não foi encontrado.");
-      }
-
-      showSuccessToast(
-        "Relatório de Acompanhamento Individualizado atualizado com sucesso!",
-      );
-
-      voltarAoPlanejamento();
-    } catch (error) {
-      const mensagem =
-        error?.response?.data?.detail ||
-        error?.detail ||
-        error?.message ||
-        "Não foi possível atualizar o RAI.";
-
-      setFormError(new Error(mensagem));
-      showErrorToast(mensagem);
-    } finally {
-      setIsPending(false);
+    if (
+      !raiBuscado?.alunoId ||
+      !raiBuscado?.peaId ||
+      !peaBuscado ||
+      !alunoBuscado
+    ) {
+      return;
     }
+
+    const payload = mapearParaRaiUpdateDTO(
+      formValues,
+      raiBuscado.alunoId,
+      raiBuscado.peaId,
+    );
+
+    updateRai(payload, {
+      onSuccess: () => {
+        showSuccessToast(
+          "Relatório de Acompanhamento Individualizado atualizado com sucesso!",
+        );
+        voltarAoPlanejamento({ abaAtiva: "pei" });
+      },
+    });
   }
 
-  if (!rai || !raiId) {
+  if (!hasValidRaiId) {
     return (
       <div className="rai-page-body">
-        <div className="rai-alert" role="alert">
-          Não foi possível localizar o Relatório de Acompanhamento
-          Individualizado.
-          <p>Verifique se o registro ainda existe no mock.</p>
+        <div className="rai-alert rai-alert-error" role="alert">
+          Identificador do RAI inválido para edição.
         </div>
 
-        <button
-          type="button"
-          className="rai-btn-cancel"
-          onClick={voltarAoPlanejamento}
-        >
-          Voltar ao planejamento
-        </button>
+        <div className="rai-buttons-group" style={{ marginTop: "16px" }}>
+          <button
+            type="button"
+            className="rai-btn-cancel"
+            onClick={() => voltarAoPlanejamento({ abaAtiva: "pei" })}
+          >
+            Voltar
+          </button>
+        </div>
       </div>
     );
   }
 
+  if (isLoadingRai) {
+    return (
+      <div className="rai-page-body">
+        <p>Carregando dados do Relatório de Acompanhamento Individualizado...</p>
+      </div>
+    );
+  }
+
+  if (errorRai) {
+    const status = getHttpStatus(errorRai);
+    const podeTentarNovamente = !status || status >= 500;
+
+    return (
+      <div className="rai-page-body">
+        <div className="rai-alert rai-alert-error" role="alert">
+          Erro ao carregar o RAI:{" "}
+          {getApiErrorMessage(errorRai, {
+            fallback: "Não foi possível carregar os dados do RAI.",
+            notFoundMessage: "RAI não encontrado.",
+          })}
+        </div>
+
+        <div className="rai-buttons-group" style={{ marginTop: "16px" }}>
+          <button
+            type="button"
+            className="rai-btn-cancel"
+            onClick={() => voltarAoPlanejamento({ abaAtiva: "pei" })}
+          >
+            Voltar
+          </button>
+
+          {podeTentarNovamente && (
+            <button
+              type="button"
+              className="rai-btn-submit"
+              onClick={() => refetchRai()}
+            >
+              Tentar novamente
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (!raiBuscado || !raiBuscado.peaId || !raiBuscado.alunoId) {
+    return (
+      <div className="rai-page-body">
+        <div className="rai-alert rai-alert-error" role="alert">
+          Não foi possível localizar o RAI ou seus vínculos obrigatórios.
+        </div>
+
+        <div className="rai-buttons-group" style={{ marginTop: "16px" }}>
+          <button
+            type="button"
+            className="rai-btn-cancel"
+            onClick={() => voltarAoPlanejamento({ abaAtiva: "pei" })}
+          >
+            Voltar
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (isLoadingPea) {
+    return (
+      <div className="rai-page-body">
+        <p>Carregando dados do PEA associado...</p>
+      </div>
+    );
+  }
+
+  if (errorPea) {
+    const status = getHttpStatus(errorPea);
+    const podeTentarNovamente = !status || status >= 500;
+
+    return (
+      <div className="rai-page-body">
+        <div className="rai-alert rai-alert-error" role="alert">
+          Erro ao carregar o PEA associado:{" "}
+          {getApiErrorMessage(errorPea, {
+            fallback: "Não foi possível carregar os dados do PEA associado.",
+            notFoundMessage: "PEA associado não encontrado.",
+          })}
+        </div>
+
+        <div className="rai-buttons-group" style={{ marginTop: "16px" }}>
+          <button
+            type="button"
+            className="rai-btn-cancel"
+            onClick={() => voltarAoPlanejamento({ abaAtiva: "pei" })}
+          >
+            Voltar
+          </button>
+
+          {podeTentarNovamente && (
+            <button
+              type="button"
+              className="rai-btn-submit"
+              onClick={() => refetchPea()}
+            >
+              Tentar novamente
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (!peaBuscado) {
+    return (
+      <div className="rai-page-body">
+        <div className="rai-alert rai-alert-error" role="alert">
+          PEA associado não encontrado.
+        </div>
+
+        <div className="rai-buttons-group" style={{ marginTop: "16px" }}>
+          <button
+            type="button"
+            className="rai-btn-cancel"
+            onClick={() => voltarAoPlanejamento({ abaAtiva: "pei" })}
+          >
+            Voltar
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (isLoadingPei) {
+    return (
+      <div className="rai-page-body">
+        <p>Carregando dados do PEI associado...</p>
+      </div>
+    );
+  }
+
+  if (errorPei) {
+    const status = getHttpStatus(errorPei);
+    const podeTentarNovamente = !status || status >= 500;
+
+    return (
+      <div className="rai-page-body">
+        <div className="rai-alert rai-alert-error" role="alert">
+          Erro ao carregar o PEI associado:{" "}
+          {getApiErrorMessage(errorPei, {
+            fallback: "Não foi possível carregar os dados do PEI associado.",
+            notFoundMessage: "PEI associado não encontrado.",
+          })}
+        </div>
+
+        <div className="rai-buttons-group" style={{ marginTop: "16px" }}>
+          <button
+            type="button"
+            className="rai-btn-cancel"
+            onClick={() => voltarAoPlanejamento({ abaAtiva: "pei" })}
+          >
+            Voltar
+          </button>
+
+          {podeTentarNovamente && (
+            <button
+              type="button"
+              className="rai-btn-submit"
+              onClick={() => refetchPei()}
+            >
+              Tentar novamente
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (isLoadingAluno) {
+    return (
+      <div className="rai-page-body">
+        <p>Carregando dados do estudante associado...</p>
+      </div>
+    );
+  }
+
+  if (errorAluno) {
+    const status = getHttpStatus(errorAluno);
+    const podeTentarNovamente = !status || status >= 500;
+
+    return (
+      <div className="rai-page-body">
+        <div className="rai-alert rai-alert-error" role="alert">
+          Erro ao carregar os dados do estudante associado:{" "}
+          {getApiErrorMessage(errorAluno, {
+            fallback: "Não foi possível carregar os dados do estudante.",
+            notFoundMessage: "Estudante associado não encontrado.",
+          })}
+        </div>
+
+        <div className="rai-buttons-group" style={{ marginTop: "16px" }}>
+          <button
+            type="button"
+            className="rai-btn-cancel"
+            onClick={() => voltarAoPlanejamento({ abaAtiva: "pei" })}
+          >
+            Voltar
+          </button>
+
+          {podeTentarNovamente && (
+            <button
+              type="button"
+              className="rai-btn-submit"
+              onClick={() => refetchAluno()}
+            >
+              Tentar novamente
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (!alunoBuscado) {
+    return (
+      <div className="rai-page-body">
+        <div className="rai-alert rai-alert-error" role="alert">
+          Estudante associado não encontrado.
+        </div>
+
+        <div className="rai-buttons-group" style={{ marginTop: "16px" }}>
+          <button
+            type="button"
+            className="rai-btn-cancel"
+            onClick={() => voltarAoPlanejamento({ abaAtiva: "pei" })}
+          >
+            Voltar
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const vinculosCoerentes = Boolean(
+    String(raiBuscado.peaId) === String(peaBuscado.id) &&
+      String(raiBuscado.alunoId) === String(alunoBuscado.id) &&
+      String(peaBuscado.alunoId) === String(alunoBuscado.id),
+  );
+
   if (!vinculosCoerentes) {
     return (
       <div className="rai-page-body">
-        <div className="rai-alert" role="alert">
-          Não foi possível identificar corretamente o estudante, o PEI ou o PEA
-          associado a este RAI.
-          <p>
-            Verifique os vínculos do relatório e tente novamente pelo
-            planejamento do estudante.
-          </p>
+        <div className="rai-alert rai-alert-error" role="alert">
+          Não foi possível validar os vínculos entre o estudante, o PEA e este
+          RAI.
         </div>
 
-        <button
-          type="button"
-          className="rai-btn-cancel"
-          onClick={voltarAoPlanejamento}
-        >
-          Voltar ao planejamento
-        </button>
+        <div className="rai-buttons-group" style={{ marginTop: "16px" }}>
+          <button
+            type="button"
+            className="rai-btn-cancel"
+            onClick={() => voltarAoPlanejamento({ abaAtiva: "pei" })}
+          >
+            Voltar
+          </button>
+        </div>
       </div>
     );
   }
@@ -227,13 +457,13 @@ export default function EditRaiPage() {
       <RaiForm
         mode="edit"
         defaultValues={defaultValues}
-        aluno={aluno}
-        pei={pei}
-        pea={pea}
-        error={formError}
+        aluno={alunoBuscado}
+        pei={peiBuscado}
+        pea={peaBuscado}
+        error={errorUpdate}
         isPending={isPending}
         onSubmit={handleSubmit}
-        onCancel={voltarAoPlanejamento}
+        onCancel={() => voltarAoPlanejamento({ abaAtiva: "pei" })}
       />
     </div>
   );
