@@ -228,13 +228,21 @@
 
 .estudo-view-rodape {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 12px;
   margin-top: 24px;
   padding-top: 16px;
   border-top: 1px solid #e5e7eb;
 }
 
-.estudo-view-btn-editar {
+.estudo-view-rodape:empty {
+  display: none;
+}
+
+.estudo-view-btn-editar,
+.estudo-view-btn-arquivar,
+.estudo-view-btn-ativar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -254,6 +262,39 @@
   background-color: #f0fdf4;
   border-color: #00523d;
   color: #00523d;
+}
+
+.estudo-view-btn-arquivar {
+  color: #dc2626;
+}
+
+.estudo-view-btn-arquivar .action-icon {
+  color: #dc2626;
+}
+
+.estudo-view-btn-arquivar:hover {
+  background-color: #fef2f2;
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+
+.estudo-view-btn-arquivar:hover .action-icon {
+  color: #b91c1c;
+}
+
+.estudo-view-btn-ativar {
+  background-color: #00523d;
+  border-color: #00523d;
+  color: #ffffff;
+}
+
+.estudo-view-btn-ativar .action-icon {
+  color: #ffffff;
+}
+
+.estudo-view-btn-ativar:hover {
+  background-color: #00402e;
+  border-color: #00402e;
 }
 
 
