@@ -10,11 +10,10 @@
   margin-bottom: 16px;
 }
 
-.usuario-list-title {
-  margin: 0;
+.header-text {
   color: #111827;
   font-size: 24px;
-  font-weight: 500;
+  font-weight: 450;
 }
 
 .usuario-btn-add {

@@ -125,7 +125,6 @@ function GestaoAcessoPage() {
 
     return (
         <>
-            <h1>Gestão de Acesso</h1>
             <p>Gerencie os usuários e seus níveis de acesso ao sistema.</p>
             <UsersList
                 onAdd={() => navigate('/usuarios/novo')}

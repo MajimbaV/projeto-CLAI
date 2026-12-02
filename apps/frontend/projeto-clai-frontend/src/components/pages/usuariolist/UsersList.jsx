@@ -113,7 +113,7 @@ function UsersList({ onAdd, onDesativar, onAtivar, onDelete }) {
     return (
         <section className="usuario-list" aria-labelledby="usuario-list-title">
             <div className="usuario-list-header">
-                <h2 id="usuario-list-title" className="usuario-list-title">
+                <h2 id="usuario-list-title" className="header-text">
                     Usuários
                 </h2>
                 <button
