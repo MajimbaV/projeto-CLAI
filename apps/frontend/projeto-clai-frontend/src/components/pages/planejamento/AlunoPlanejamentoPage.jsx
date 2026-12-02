@@ -1,12 +1,18 @@
+import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import AlunoPlanejamento from "./AlunoPlanejamento";
+import { ConfirmModal } from "../../modal/confirmationDialog/ConfirmModal";
+import { useToast } from "../../../hooks/useToast";
 import { useGetAlunoByMatricula } from "../../../hooks/aluno/useGetAlunoByMatricula";
 import { useGetPlanosAcaoByMatricula } from "../../../hooks/plano-acao/useGetPlanosAcaoByMatricula";
 import { useGetPeisByMatricula } from "../../../hooks/pei/useGetPeisByMatricula";
+import { useDesativarPei } from "../../../hooks/pei/useDesativarPei";
+import { useAtivarPei } from "../../../hooks/pei/useAtivarPei";
 import { useGetPeasByMatricula } from "../../../hooks/pea/useGetPeasByMatricula";
 import { useGetRaisByMatricula } from "../../../hooks/rai/useGetRaisByMatricula";
 import { useGetEstudosCasoByMatricula } from "../../../hooks/estudo-caso/useGetEstudosCasoByMatricula";
+import { getApiErrorMessage } from "../../../utils/apiErrors";
 
 
 function montarPei(pei, peas, rais) {
@@ -75,6 +81,14 @@ function AlunoPlanejamentoPage() {
   const { matricula } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const { success: showSuccessToast, error: showErrorToast } = useToast();
+
+  const { mutate: desativarPei, isPending: isDesativandoPei } = useDesativarPei();
+  const { mutate: ativarPei, isPending: isAtivandoPei } = useAtivarPei();
+
+  const [modalDesativarPeiAberto, setModalDesativarPeiAberto] = useState(false);
+  const [modalAtivarPeiAberto, setModalAtivarPeiAberto] = useState(false);
+  const [peiSelecionado, setPeiSelecionado] = useState(null);
 
   const {
     data: aluno,
@@ -325,25 +339,120 @@ function AlunoPlanejamentoPage() {
     );
   }
 
+  function handleSolicitarDesativacaoPei(pei) {
+    setPeiSelecionado(pei);
+    setModalDesativarPeiAberto(true);
+  }
+
+  function handleConfirmarDesativacaoPei() {
+    const idPei = peiSelecionado?.id ?? peiSelecionado?._id;
+    if (!idPei || isDesativandoPei) return;
+
+    desativarPei(idPei, {
+      onSuccess: () => {
+        setModalDesativarPeiAberto(false);
+        setPeiSelecionado(null);
+        showSuccessToast("PEI arquivado com sucesso!");
+      },
+      onError: (error) => {
+        setModalDesativarPeiAberto(false);
+        setPeiSelecionado(null);
+        showErrorToast(
+          `Erro ao arquivar PEI: ${getApiErrorMessage(error, {
+            fallback: "Erro desconhecido.",
+            notFoundMessage: "PEI não encontrado.",
+          })}`,
+        );
+      },
+    });
+  }
+
+  function handleCancelarDesativacaoPei() {
+    setModalDesativarPeiAberto(false);
+    setPeiSelecionado(null);
+  }
+
+  function handleSolicitarAtivacaoPei(pei) {
+    setPeiSelecionado(pei);
+    setModalAtivarPeiAberto(true);
+  }
+
+  function handleConfirmarAtivacaoPei() {
+    const idPei = peiSelecionado?.id ?? peiSelecionado?._id;
+    if (!idPei || isAtivandoPei) return;
+
+    ativarPei(idPei, {
+      onSuccess: () => {
+        setModalAtivarPeiAberto(false);
+        setPeiSelecionado(null);
+        showSuccessToast("PEI ativado com sucesso!");
+      },
+      onError: (error) => {
+        setModalAtivarPeiAberto(false);
+        setPeiSelecionado(null);
+        showErrorToast(
+          `Erro ao ativar PEI: ${getApiErrorMessage(error, {
+            fallback: "Erro desconhecido.",
+            notFoundMessage: "PEI não encontrado.",
+          })}`,
+        );
+      },
+    });
+  }
+
+  function handleCancelarAtivacaoPei() {
+    setModalAtivarPeiAberto(false);
+    setPeiSelecionado(null);
+  }
+
+  const identificadorPeiSelecionado = peiSelecionado?.id ?? peiSelecionado?._id;
+  const rotuloPeiSelecionado = identificadorPeiSelecionado
+    ? `#${identificadorPeiSelecionado.toString().slice(-6)}`
+    : "selecionado";
+
   return (
-    <AlunoPlanejamento
-      aluno={aluno}
-      documentos={getDocumentos()}
-      pendenciasDocumentos={pendenciasDocumentos(getDocumentos())}
-      errors={getErrors()}
-      loadings={getLoadings()}
-      abaInicial={location.state?.abaAtiva}
-      onBack={() => navigate("/planejamento/alunos")}
-      onNovoEstudoCaso={novoEstudoCaso}
-      onNovoPlanoAcao={novoPlanoAcao}
-      onNovoPei={novoPei}
-      onNovoPea={novoPea}
-      onNovoRai={novoRai}
-      onEditarRai={editarRai}
-      onEditarPei={editarPei}
-      onEditarEstudoCaso={editarEstudoCaso}
-      onEditarPlanoAcao={editarPlanoAcao}
-    />
+    <>
+      <AlunoPlanejamento
+        aluno={aluno}
+        documentos={getDocumentos()}
+        pendenciasDocumentos={pendenciasDocumentos(getDocumentos())}
+        errors={getErrors()}
+        loadings={getLoadings()}
+        abaInicial={location.state?.abaAtiva}
+        onBack={() => navigate("/planejamento/alunos")}
+        onNovoEstudoCaso={novoEstudoCaso}
+        onNovoPlanoAcao={novoPlanoAcao}
+        onNovoPei={novoPei}
+        onNovoPea={novoPea}
+        onNovoRai={novoRai}
+        onEditarRai={editarRai}
+        onEditarPei={editarPei}
+        onDeletePei={handleSolicitarDesativacaoPei}
+        onAtivarPei={handleSolicitarAtivacaoPei}
+        onEditarEstudoCaso={editarEstudoCaso}
+        onEditarPlanoAcao={editarPlanoAcao}
+      />
+
+      <ConfirmModal
+        isOpen={modalDesativarPeiAberto}
+        title="Arquivar PEI"
+        message={`Tem certeza que deseja arquivar o Plano de Ensino Individualizado ${rotuloPeiSelecionado}?`}
+        confirmText="Arquivar"
+        cancelText="Cancelar"
+        onConfirm={handleConfirmarDesativacaoPei}
+        onCancel={handleCancelarDesativacaoPei}
+      />
+
+      <ConfirmModal
+        isOpen={modalAtivarPeiAberto}
+        title="Ativar PEI"
+        message={`Tem certeza que deseja ativar o Plano de Ensino Individualizado ${rotuloPeiSelecionado}?`}
+        confirmText="Ativar"
+        cancelText="Cancelar"
+        onConfirm={handleConfirmarAtivacaoPei}
+        onCancel={handleCancelarAtivacaoPei}
+      />
+    </>
   );
 }
 

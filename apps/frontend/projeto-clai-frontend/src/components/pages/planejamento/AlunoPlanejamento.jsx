@@ -53,6 +53,8 @@ function AlunoPlanejamento({
   onEditarPlanoAcao,
   onNovoPei,
   onEditarPei,
+  onDeletePei,
+  onAtivarPei,
   onNovoPea,
   onNovoRai,
   onEditarRai,
@@ -519,7 +521,12 @@ function AlunoPlanejamento({
               >
                 {expandido && (
                   <div className="planejamento-pei-detalhes">
-                    <PeiView dados={pei} onEdit={pei.statusAtivo && onEditarPei ? onEditarPei : undefined} />
+                    <PeiView
+                      dados={pei}
+                      onEdit={pei.statusAtivo && onEditarPei ? onEditarPei : undefined}
+                      onDelete={onDeletePei}
+                      onAtivar={onAtivarPei}
+                    />
 
                     <div className="planejamento-pea-container">
                       <div className="planejamento-lista-header">
