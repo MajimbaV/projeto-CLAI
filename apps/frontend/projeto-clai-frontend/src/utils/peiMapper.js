@@ -1,24 +1,56 @@
 
 
-export function mapearParaPeiDTO(pei, alunoId) {
+export function mapearParaPeiUpdateDTO(pei = {}) {
   return {
-    alunoId: alunoId,
-    historico: pei.historico || null,
-    necessidadesEspecificas: pei.necessidadesEspecificas || null,
-    conhecimentosHabilidadesInteresses: pei.conhecimentosHabilidadesCapacidadesInteressesNecessidades || null,
-    dificuldadesApresentadas: pei.dificuldadesApresentadas || null,
-    propostasAdaptacoes: pei.propostasAdaptacoesCurriculares || null,
+    historico: pei.historico ?? "",
+    necessidadesEspecificas: pei.necessidadesEspecificas ?? "",
+    conhecimentosHabilidadesInteresses:
+      pei.conhecimentosHabilidadesCapacidadesInteressesNecessidades ??
+      pei.conhecimentosHabilidadesInteresses ??
+      "",
+    dificuldadesApresentadas: pei.dificuldadesApresentadas ?? "",
+    propostasAdaptacoes:
+      pei.propostasAdaptacoesCurriculares ?? pei.propostasAdaptacoes ?? "",
+  };
+}
+
+export function mapearParaPeiDTO(pei = {}, alunoId) {
+  const camposAtualizaveis = mapearParaPeiUpdateDTO(pei);
+
+  return {
+    alunoId,
+    historico: camposAtualizaveis.historico || null,
+    necessidadesEspecificas: camposAtualizaveis.necessidadesEspecificas || null,
+    conhecimentosHabilidadesInteresses:
+      camposAtualizaveis.conhecimentosHabilidadesInteresses || null,
+    dificuldadesApresentadas: camposAtualizaveis.dificuldadesApresentadas || null,
+    propostasAdaptacoes: camposAtualizaveis.propostasAdaptacoes || null,
     ativo: true,
   };
 }
 
 export function mapearParaPeiForm(peiDTO) {
+  if (!peiDTO) {
     return {
-        alunoId: peiDTO.alunoId || '',
-        historico: peiDTO.historico || '',
-        necessidadesEspecificas: peiDTO.necessidadesEspecificas || '',
-        conhecimentosHabilidadesCapacidadesInteressesNecessidades: peiDTO.conhecimentosHabilidadesInteresses || '',
-        dificuldadesApresentadas: peiDTO.dificuldadesApresentadas || '',
-        propostasAdaptacoesCurriculares: peiDTO.propostasAdaptacoes || '',
+      historico: "",
+      necessidadesEspecificas: "",
+      conhecimentosHabilidadesCapacidadesInteressesNecessidades: "",
+      dificuldadesApresentadas: "",
+      propostasAdaptacoesCurriculares: "",
     };
+  }
+
+  return {
+    historico: peiDTO.historico ?? "",
+    necessidadesEspecificas: peiDTO.necessidadesEspecificas ?? "",
+    conhecimentosHabilidadesCapacidadesInteressesNecessidades:
+      peiDTO.conhecimentosHabilidadesInteresses ??
+      peiDTO.conhecimentosHabilidadesCapacidadesInteressesNecessidades ??
+      "",
+    dificuldadesApresentadas: peiDTO.dificuldadesApresentadas ?? "",
+    propostasAdaptacoesCurriculares:
+      peiDTO.propostasAdaptacoes ??
+      peiDTO.propostasAdaptacoesCurriculares ??
+      "",
+  };
 }
