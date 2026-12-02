@@ -22,8 +22,8 @@ export default function AddEstudoCasoPage({
   console.log("estudoCasoAtual", estudoCasoAtual);
 
   const caminhoDeVolta = matricula
-    ? `..//planejamento/alunos/${encodeURIComponent(matricula)}`
-    : "..//planejamento/alunos";
+    ? `/planejamento/alunos/${encodeURIComponent(matricula)}`
+    : "/planejamento/alunos";
 
   if (isLoadingEstudoCaso || isLoadingAluno) {
     return <div>Carregando dados...</div>;
@@ -38,7 +38,11 @@ export default function AddEstudoCasoPage({
       isPending={isPending}
       error={errorEstudoCaso || errorAluno || errorUpdate}
       onSubmit={updateEstudoCaso ? updateEstudoCaso : undefined}
-      onCancel={() => navigate(caminhoDeVolta)}
+      onCancel={() =>
+        navigate(caminhoDeVolta, {
+          state: { abaAtiva: "estudo-caso" },
+        })
+      }
     />
   );
 }

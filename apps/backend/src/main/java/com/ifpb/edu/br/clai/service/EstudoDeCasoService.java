@@ -3,6 +3,7 @@ package com.ifpb.edu.br.clai.service;
 import com.ifpb.edu.br.clai.dto.aluno.AlunoResponseDto;
 import com.ifpb.edu.br.clai.dto.estudodecaso.response.EstudoDeCasoResponseDto;
 import com.ifpb.edu.br.clai.dto.estudodecaso.request.create.*;
+import com.ifpb.edu.br.clai.exception.BusinessRuleException;
 import com.ifpb.edu.br.clai.exception.FieldValidationException;
 import com.ifpb.edu.br.clai.exception.ResourceNotFoundException;
 import com.ifpb.edu.br.clai.mapper.EstudoDeCasoMapper;
@@ -23,6 +24,7 @@ import java.util.*;
 import static com.ifpb.edu.br.clai.mapper.EstudoDeCasoMapper.*;
 
 @Service
+@Transactional(readOnly = true)
 public class EstudoDeCasoService {
 
     private final EstudoDeCasoRepository estudoDeCasoRepository;
@@ -241,6 +243,26 @@ public class EstudoDeCasoService {
         return EstudoDeCasoMapper.entityToResponse(estudoAtualizado);
     }
 
+    @Transactional
+    public void arquivarEstudoDeCaso(UUID id){
+        EstudoDeCaso estudoDeCaso = getEstudoDeCasoById(id);
+
+        validarEstudoDeCasoValido(estudoDeCaso, "arquivar o documento");
+        estudoDeCaso.setSituacaoEstudoDeCaso(SituacaoEstudoDeCaso.ARQUIVADO);
+        estudoDeCasoRepository.save(estudoDeCaso);
+    }
+
+    @Transactional
+    public EstudoDeCasoResponseDto ativarEstudoDeCaso(UUID id){
+        EstudoDeCaso estudoDeCaso = getEstudoDeCasoById(id);
+
+        validarEstudoDeCasoArquivado(estudoDeCaso, "ativar o documento");
+        estudoDeCaso.setSituacaoEstudoDeCaso(SituacaoEstudoDeCaso.VALIDO);
+        estudoDeCasoRepository.save(estudoDeCaso);
+
+        return EstudoDeCasoMapper.entityToResponse(estudoDeCaso);
+    }
+
     public Page<EstudoDeCasoResponseDto> getAllEstudosDeCaso(
             Pageable pageable,
             String nomeAluno,
@@ -254,10 +276,27 @@ public class EstudoDeCasoService {
                 .map(EstudoDeCasoMapper::entityToResponse);
     }
 
-    public EstudoDeCasoResponseDto getEstudoDeCasoById(UUID id) {
+    public EstudoDeCaso getEstudoDeCasoById(UUID id) {
+        return estudoDeCasoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Estudo de caso não encontrado com o ID: " + id));
+    }
+
+    public EstudoDeCasoResponseDto getEstudoDeCasoDtoById(UUID id) {
         EstudoDeCaso estudoDeCaso = estudoDeCasoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Estudo de caso não encontrado com o ID: " + id));
 
         return EstudoDeCasoMapper.entityToResponse(estudoDeCaso);
+    }
+
+    private void validarEstudoDeCasoValido(EstudoDeCaso estudoDeCaso, String operacao){
+        if (!(estudoDeCaso.getSituacaoEstudoDeCaso() == SituacaoEstudoDeCaso.VALIDO)) {
+            throw new BusinessRuleException("Não é possível " + operacao + " porque o Estudo de Caso encontra-se Arquivado.");
+        }
+    }
+
+    private void validarEstudoDeCasoArquivado(EstudoDeCaso estudoDeCaso, String operacao){
+        if (!(estudoDeCaso.getSituacaoEstudoDeCaso() == SituacaoEstudoDeCaso.ARQUIVADO)) {
+            throw new BusinessRuleException("Não é possível " + operacao + " porque o Estudo de Caso encontra-se Válido.");
+        }
     }
 }

@@ -1,0 +1,356 @@
+.usuario-list {
+  width: 100%;
+}
+
+.usuario-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.header-text {
+  color: #111827;
+  font-size: 24px;
+  font-weight: 450;
+}
+
+.usuario-btn-add {
+  padding: 10px 20px;
+  border: 0.5px solid transparent;
+  border-radius: 4px;
+  background-color: #374151;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.usuario-btn-add:hover {
+  border-color: #475ccc;
+  background-color: #00523d;
+}
+
+.usuario-btn-add:focus-visible,
+.usuario-page-btn:focus-visible,
+.usuario-filters > button:focus-visible,
+.usuario-action-buttons button:focus-visible {
+  outline: 2px solid #475ccc;
+  outline-offset: 2px;
+}
+
+.usuario-card {
+  padding: 24px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background-color: #ffffff;
+}
+
+.usuario-filters {
+  display: flex;
+  flex-direction: row;
+  gap: 50px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 0;
+}
+
+.usuario-filters > button {
+  padding: 6px 4px 10px 4px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background-color: #ffffff;
+  color: #4b5563;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.usuario-filters > button:hover {
+  color: #475ccc;
+}
+
+.usuario-filters > button.btn-ativo {
+  border-bottom: 2px solid #475ccc;
+  color: #475ccc;
+}
+
+.usuario-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.usuario-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+
+.usuario-table th {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #6b7280;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.usuario-table td {
+  padding: 16px;
+  border-bottom: 1px solid #f3f4f6;
+  color: #374151;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.usuario-table th:nth-child(1),
+.usuario-table td:nth-child(1) {
+  width: 34%;
+}
+
+.usuario-table th:nth-child(2),
+.usuario-table td:nth-child(2) {
+  width: 36%;
+}
+
+.usuario-table th:nth-child(3),
+.usuario-table td:nth-child(3) {
+  width: 18%;
+}
+
+.usuario-table th:nth-child(4),
+.usuario-table td:nth-child(4) {
+  width: 12%;
+}
+
+.usuario-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.usuario-action-buttons button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #ffffff;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.usuario-action-buttons button:hover {
+  border-color: #d1d5db;
+  background-color: #f9fafb;
+}
+
+.usuario-action-icon {
+  width: 18px;
+  height: 18px;
+  color: #6b7280;
+  opacity: 0.7;
+  transition:
+    opacity 0.2s,
+    color 0.2s;
+}
+
+.usuario-archive-icon {
+  color: #9ca3af;
+}
+
+.usuario-action-buttons button:hover .usuario-action-icon {
+  color: #111827;
+  opacity: 1;
+}
+
+.usuario-action-buttons button:hover .usuario-delete-icon {
+  color: #dc2626;
+}
+
+.usuario-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.usuario-name {
+  color: #111827;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.usuario-email {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.usuario-role-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.usuario-role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.usuario-no-roles,
+.usuario-status-unavailable {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.usuario-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.usuario-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.usuario-status-active {
+  background-color: #f0fdf4;
+  color: #166534;
+}
+
+.usuario-status-active .usuario-status-dot {
+  background-color: #16a34a;
+}
+
+.usuario-status-inactive {
+  background-color: #f3f4f6;
+  color: #4b5563;
+}
+
+.usuario-status-inactive .usuario-status-dot {
+  background-color: #6b7280;
+}
+
+.usuario-loading-message,
+.usuario-error-message,
+.usuario-empty-message {
+  padding: 32px 16px;
+  color: #6b7280;
+  text-align: center;
+}
+
+.usuario-error-message {
+  color: #991b1b;
+}
+
+.usuario-table-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.usuario-footer-info {
+  color: #6b7280;
+}
+
+.usuario-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.usuario-page-btn {
+  display: flex;
+  min-width: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #374151;
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.usuario-page-btn:hover:not(:disabled) {
+  border-color: #9ca3af;
+  background-color: #f9fafb;
+}
+
+.usuario-page-btn.active {
+  border-color: #bfdbfe;
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.usuario-page-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.usuario-page-icon {
+  width: 14px;
+  height: 14px;
+  color: #374151;
+}
+
+.usuario-page-btn:disabled .usuario-page-icon {
+  color: #9ca3af;
+}
+
+@media (max-width: 768px) {
+  .usuario-card {
+    padding: 16px;
+  }
+
+  .usuario-table-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .usuario-pagination {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .usuario-list-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .usuario-btn-add {
+    align-self: flex-start;
+  }
+}

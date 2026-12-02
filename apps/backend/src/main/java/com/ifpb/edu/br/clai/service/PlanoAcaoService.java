@@ -7,6 +7,8 @@ import com.ifpb.edu.br.clai.exception.FieldValidationException;
 import com.ifpb.edu.br.clai.exception.ResourceNotFoundException;
 import com.ifpb.edu.br.clai.mapper.PlanoAcaoMapper;
 import com.ifpb.edu.br.clai.model.aluno.Aluno;
+import com.ifpb.edu.br.clai.model.estudodecaso.EstudoDeCaso;
+import com.ifpb.edu.br.clai.model.estudodecaso.enums.SituacaoEstudoDeCaso;
 import com.ifpb.edu.br.clai.model.planoacao.PlanoAcao;
 import com.ifpb.edu.br.clai.model.planoacao.enums.AfirmacaoEnum;
 import com.ifpb.edu.br.clai.repository.AlunoRepository;
@@ -26,6 +28,7 @@ import java.util.UUID;
 
 
 @Service
+@Transactional(readOnly = true)
 public class PlanoAcaoService {
     private final PlanoAcaoRepository planoAcaoRepository;
     private final AlunoRepository alunoRepository;
@@ -151,11 +154,21 @@ public class PlanoAcaoService {
 
     @Transactional
     public void deletePlanoAcao(UUID id) {
-        PlanoAcao planoAcao = planoAcaoRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Plano de Ação não encontrado com o ID: " + id));
+        PlanoAcao planoAcao = buscarOuFalhar(id);
 
+        validarPlanoAcaoValido(planoAcao, "arquivar o documento");
         planoAcao.setStatusAtivo(false);
         planoAcaoRepository.save(planoAcao);
+    }
+
+    @Transactional
+    public PlanoAcaoResponseDto ativarPlanoAcao(UUID id) {
+        PlanoAcao planoAcao = buscarOuFalhar(id);
+        validarPlanoAcaoArquivado(planoAcao, "ativar o documento");
+
+        planoAcao.setStatusAtivo(true);
+        planoAcaoRepository.save(planoAcao);
+        return PlanoAcaoMapper.entityToResponse(planoAcao);
     }
 
     @Transactional
@@ -184,4 +197,18 @@ public class PlanoAcaoService {
         PlanoAcao planoAcao = buscarOuFalhar(id);
         return PlanoAcaoMapper.entityToResponse(planoAcao);
     }
+
+
+    private void validarPlanoAcaoValido(PlanoAcao planoAcao, String operacao){
+        if (Boolean.FALSE.equals(planoAcao.getStatusAtivo())) {
+            throw new BusinessRuleException("Não é possível " + operacao + " porque o Plano de Ação encontra-se Arquivado.");
+        }
+    }
+
+    private void validarPlanoAcaoArquivado(PlanoAcao planoAcao, String operacao){
+        if (!Boolean.FALSE.equals(planoAcao.getStatusAtivo())) {
+            throw new BusinessRuleException("Não é possível " + operacao + " porque o Plano de Ação encontra-se Ativo");
+        }
+    }
+
 }

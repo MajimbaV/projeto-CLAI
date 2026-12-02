@@ -4,13 +4,15 @@ import SearchBar from "../../queries/searchBar/SearchBar.jsx";
 import Selector from "../../queries/selector/Selector.jsx";
 import { contemApenasNumeros } from "../../../utils/validations.js";
 import { useGetAlunos } from "../../../hooks/aluno/useGetAlunos";
-import { HiOutlineArchive, HiOutlinePencilAlt, HiChevronLeft, HiChevronRight} from "react-icons/hi";
+import { useGetCursos } from "../../../hooks/curso/useGetCursos";
+import { Can } from "../../auth/Can";
+import { HiOutlineArchive, HiOutlinePencilAlt, HiOutlineCheck, HiChevronLeft, HiChevronRight} from "react-icons/hi";
 
 
 const filtrosIniciais = {
   nome: undefined,
   matricula: undefined,
-  curso: undefined,
+  cursoId: undefined,
   periodo: undefined,
   maioridade: undefined,
   statusAtivo: true
@@ -25,19 +27,6 @@ const opcoesSort = [
   {value: "alunoCurso,desc", label: "Curso (Z-A)"},
 ]
 
-
-const opcoesCurso = [
-  {value: "Integrado em Informática", label: "Integrado em Informática"},
-  {value: "Integrado em Eletromecânica", label: "Integrado em Eletromecânica"},
-  {value: "Integrado em Meio Ambiente", label: "Integrado em Meio Ambiente"},
-  {value: "Bacharelado em Engenharia de Controle e Automação", label: "Bacharelado em Engenharia de Controle e Automação"},
-  {value: "Análise e Desenvolvimento de Sistemas", label: "Análise e Desenvolvimento de Sistemas"},
-  {value: "Licenciatura em Matemática", label: "Licenciatura em Matemática"},
-  {value: "Licenciatura em Química", label: "Licenciatura em Química"},
-  {value: "Bacharelado em Engenharia Civil", label: "Bacharelado em Engenharia Civil"},
-  {value: "Tecnologia em Automação Industrial", label: "Tecnologia em Automação Industrial"},
-];
-
 const opcoesPeriodo = [
   {value: "2026.2", label: "2026.2"},
   {value: "2026.1", label: "2026.1"},
@@ -49,7 +38,7 @@ const opcoesPeriodo = [
   {value: "2023.1", label: "2023.1"},
 ]
 
-function AlunoList({ onDelete, onEdit, onView, onAdd }) {
+function AlunoList({ onDelete, onEdit, onView, onAdd, onActivate}) {
   const [filtros, setFiltros] = useState(filtrosIniciais);
   const [sort, setSort] = useState("alunoNome,asc");
   const [tabAtual, setTabAtual] = useState("ativos"); 
@@ -59,6 +48,12 @@ function AlunoList({ onDelete, onEdit, onView, onAdd }) {
   const itensPorPagina = 5;
 
   const { data, isLoading, error } = useGetAlunos({page: paginaAtual, size: itensPorPagina, filters: filtros, sort: sort});
+  const { data: cursosData, isLoading: isCursosLoading, error: cursosError } = useGetCursos({size: 100});
+
+  const opcoesCurso = cursosData?.content?.map((curso) => ({
+    value: curso.id,
+    label: `${curso.nomeCurso} (${curso.cursoSigla})`,
+  })) || [];
 
   const alunos = data?.content || [];
   const quantidadeAlunos = data?.numberOfElements || 0;
@@ -79,6 +74,10 @@ function AlunoList({ onDelete, onEdit, onView, onAdd }) {
 
   function handleAdd() {
     onAdd();
+  }
+
+  function handleActivate(aluno) {
+    onActivate(aluno);
   }
 
   function handleSearch (termoDebounced) {
@@ -113,7 +112,7 @@ function AlunoList({ onDelete, onEdit, onView, onAdd }) {
   }
 
 
-  if (isLoading) {
+  if (isLoading || isCursosLoading) {
     return (
       <div className="aluno-list-body">
         <div className="header">
@@ -148,9 +147,11 @@ function AlunoList({ onDelete, onEdit, onView, onAdd }) {
       <div className="header">
         <h1 className="header-text">Alunos</h1>
 
-        <button onClick={handleAdd} className="btn-add">
-          + Adicionar Aluno
-        </button>
+        <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
+          <button onClick={handleAdd} className="btn-add">
+            + Adicionar Aluno
+          </button>
+        </Can>
       </div>
 
       <div className="aluno-card">
@@ -189,9 +190,9 @@ function AlunoList({ onDelete, onEdit, onView, onAdd }) {
               options={opcoesSort}/>
             
             <Selector
-              value={filtros.curso}
-              onChange={(e) => setFiltros((prev) => ({ ...prev, curso: e.target.value }))}
-              options={[{value: "", label: "Todos os cursos"}, ...opcoesCurso]}/>
+              value={filtros.cursoId}
+              onChange={(e) => setFiltros((prev) => ({ ...prev, cursoId: e.target.value }))}
+              options={ cursosError ? [{value: "", label: "Todos os Cursos"}, {value: "", label: "Erro ao carregar cursos"}] : [{value: "", label: "Todos os cursos"}, ...opcoesCurso]}/>
 
             <Selector
               value={filtros.periodo}
@@ -213,7 +214,16 @@ function AlunoList({ onDelete, onEdit, onView, onAdd }) {
             <tr>
               <th>Aluno</th>
               <th>Curso</th>
-              <th>Ações</th>
+              {!(tabAtual === "arquivados") && (
+              <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
+                <th>Ações</th>
+              </Can>
+              )}
+              {(tabAtual === "arquivados") && (
+              <Can roles={["CLAI_ADMIN"]}>
+                <th>Ativar</th>
+              </Can>
+              )}
             </tr>
           </thead>
 
@@ -231,19 +241,39 @@ function AlunoList({ onDelete, onEdit, onView, onAdd }) {
                     </div>
                   </td>
 
-                  <td>{aluno.alunoCurso}</td>
+                  <td>{aluno?.curso?.nomeCurso ?? aluno?.alunoCurso ?? aluno?.curso ?? "Não informado"}</td>
 
-                  <td>
-                    <div className="action-buttons">
-                      <button onClick={() => handleEdit(aluno)}>
-                        {<HiOutlinePencilAlt className="action-icon"/>} 
-                      </button>
+                  {!(tabAtual === "arquivados") && (
+                    <Can roles={["CLAI_ADMIN", "CLAI_USER"]}>
+                    <td>
+                      <div className="action-buttons">
+                        <button onClick={() => handleEdit(aluno)}>
+                          {<HiOutlinePencilAlt className="action-icon"/>} 
+                        </button>
 
-                      <button onClick={() => handleDelete(aluno)}>
-                        {<HiOutlineArchive className="action-icon archive-icon"/>}
-                      </button>
-                    </div>
+                        <Can roles={["CLAI_ADMIN"]}>
+                          <button onClick={() => handleDelete(aluno)}>
+                            {<HiOutlineArchive className="action-icon archive-icon"/>}
+                          </button>
+                        </Can>
+                      </div>
                   </td>
+
+                    </Can>
+                  )}
+
+                  {tabAtual === "arquivados" && (
+                    <Can roles={["CLAI_ADMIN"]}>
+                      <td>
+                        <div className="action-buttons">
+                          <button onClick={() => handleActivate(aluno)}>
+                            {<HiOutlineCheck className="action-icon"/>}
+                          </button>
+                        </div>
+                      </td>
+                    </Can>
+                  )}
+
                 </tr>
               ))
             ) : (

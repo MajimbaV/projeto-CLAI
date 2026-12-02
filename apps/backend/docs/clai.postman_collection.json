@@ -49,13 +49,9 @@
             "url": {
               "raw": "http://localhost:8080/alunos",
               "protocol": "http",
-              "host": [
-                "localhost"
-              ],
+              "host": ["localhost"],
               "port": "8080",
-              "path": [
-                "alunos"
-              ]
+              "path": ["alunos"]
             }
           },
           "response": []
@@ -77,14 +73,361 @@
             "url": {
               "raw": "http://localhost:8080/alunos/ddbadc13-83d5-496f-82b4-b7a1765b9ad6",
               "protocol": "http",
-              "host": [
-                "localhost"
-              ],
+              "host": ["localhost"],
               "port": "8080",
-              "path": [
-                "alunos",
-                "ddbadc13-83d5-496f-82b4-b7a1765b9ad6"
+              "path": ["alunos", "ddbadc13-83d5-496f-82b4-b7a1765b9ad6"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "peis",
+      "item": [
+        {
+          "name": "listar PEIs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/peis?nomeAluno=&matriculaAluno=&statusAtivo=&page=0&size=20",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["peis"],
+              "query": [
+                {
+                  "key": "nomeAluno",
+                  "value": ""
+                },
+                {
+                  "key": "matriculaAluno",
+                  "value": ""
+                },
+                {
+                  "key": "statusAtivo",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
               ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PEI por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/peis/00000000-0000-0000-0000-000000000000",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["peis", "00000000-0000-0000-0000-000000000000"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "atualizar PEI parcialmente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"historico\": \"Histórico atualizado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/peis/00000000-0000-0000-0000-000000000000",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["peis", "00000000-0000-0000-0000-000000000000"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "desativar PEI",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/peis/00000000-0000-0000-0000-000000000000",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["peis", "00000000-0000-0000-0000-000000000000"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "reativar PEI",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/peis/00000000-0000-0000-0000-000000000000/ativar",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["peis", "00000000-0000-0000-0000-000000000000", "ativar"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "peas",
+      "item": [
+        {
+          "name": "listar PEAs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/peas?nomeAluno=&matriculaAluno=&peiId=&statusAtivo=&page=0&size=20",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["peas"],
+              "query": [
+                { "key": "nomeAluno", "value": "" },
+                { "key": "matriculaAluno", "value": "" },
+                { "key": "peiId", "value": "" },
+                { "key": "statusAtivo", "value": "" },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PEA por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/peas/00000000-0000-0000-0000-000000000000",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["peas", "00000000-0000-0000-0000-000000000000"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "atualizar PEA",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alunoId\": \"00000000-0000-0000-0000-000000000000\",\n  \"peiId\": \"00000000-0000-0000-0000-000000000000\",\n  \"componenteCurricular\": \"Língua Portuguesa\",\n  \"semestreAno\": \"2026.1\",\n  \"docente\": \"Docente\",\n  \"objetivoGeral\": \"Objetivo geral\",\n  \"objetivosEspecificos\": \"Objetivos específicos\",\n  \"conteudosProgramaticos\": \"Conteúdos\",\n  \"metodologia\": \"Metodologia\",\n  \"avaliacao\": \"Avaliação\",\n  \"bibliografiaBasica\": \"Bibliografia básica\",\n  \"bibliografiaComplementar\": \"Bibliografia complementar\",\n  \"status\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "http://localhost:8080/peas/00000000-0000-0000-0000-000000000000",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["peas", "00000000-0000-0000-0000-000000000000"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "excluir logicamente PEA",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/peas/00000000-0000-0000-0000-000000000000",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["peas", "00000000-0000-0000-0000-000000000000"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "rais",
+      "item": [
+        {
+          "name": "listar RAIs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/rais?page=0&size=20&sort=data,desc",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["rais"],
+              "query": [
+                { "key": "nomeAluno", "value": "", "disabled": true },
+                { "key": "matriculaAluno", "value": "", "disabled": true },
+                { "key": "peaId", "value": "", "disabled": true },
+                { "key": "peiId", "value": "", "disabled": true },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" },
+                { "key": "sort", "value": "data,desc" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "RAI por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/rais/00000000-0000-0000-0000-000000000000",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["rais", "00000000-0000-0000-0000-000000000000"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "criar RAI",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alunoId\": \"00000000-0000-0000-0000-000000000000\",\n  \"peaId\": \"00000000-0000-0000-0000-000000000000\",\n  \"relacionamento\": {\n    \"tipos\": [\"AFETIVO\", \"SOCIALIZADO\"],\n    \"comentario\": \"Interage bem com os colegas.\"\n  },\n  \"habilidadesCognitivas\": {\n    \"tipos\": [\"FOCO\", \"MEMORIA\"],\n    \"comentario\": \"Demonstra progresso nas atividades.\"\n  },\n  \"habilidadesSocioemocionais\": {\n    \"tipos\": [\"EMPATIA\", \"AUTONOMIA\"],\n    \"comentario\": \"Participa e coopera com o grupo.\"\n  },\n  \"avancosGerais\": \"Apresentou evolução no período.\",\n  \"dificuldadesAprendizagem\": \"Ainda precisa de apoio em algumas atividades.\",\n  \"fatoresExternos\": \"Sem observações.\",\n  \"habilidadesDesenvolvidas\": [\n    {\n      \"habilidadeDesenvolvida\": \"Resolve operações de adição\",\n      \"nivelAprendizado\": \"BOM\",\n      \"observacoes\": \"Realiza com apoio visual.\"\n    }\n  ],\n  \"parecer\": \"Apresentou evolução no período.\",\n  \"data\": \"2026-11-23\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/rais",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["rais"]
+            }
+          },
+          "description": "Substitua alunoId e peaId por IDs de registros ativos. O PEA escolhido não pode ter um RAI cadastrado."
+        },
+        {
+          "name": "atualizar RAI",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alunoId\": \"00000000-0000-0000-0000-000000000000\",\n  \"peaId\": \"00000000-0000-0000-0000-000000000000\",\n  \"avancosGerais\": \"Apresentou evolução no período.\",\n  \"dificuldadesAprendizagem\": \"Ainda precisa de apoio.\",\n  \"fatoresExternos\": \"Sem observações.\",\n  \"habilidadesDesenvolvidas\": [],\n  \"parecer\": \"Parecer atualizado.\",\n  \"data\": \"2026-11-23\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "http://localhost:8080/rais/00000000-0000-0000-0000-000000000000",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["rais", "00000000-0000-0000-0000-000000000000"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "excluir logicamente RAI",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/rais/00000000-0000-0000-0000-000000000000",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["rais", "00000000-0000-0000-0000-000000000000"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "reativar RAI",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/rais/00000000-0000-0000-0000-000000000000/ativar",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["rais", "00000000-0000-0000-0000-000000000000", "ativar"]
             }
           },
           "response": []

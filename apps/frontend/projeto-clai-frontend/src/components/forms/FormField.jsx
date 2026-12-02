@@ -6,6 +6,7 @@ export default function FormField({
   label,
   value = "",
   onChange,
+  onBlur,
   type = "text",
   placeholder = "",
   required = false,
@@ -31,6 +32,7 @@ export default function FormField({
         type={type}
         value={value ?? ""}
         onChange={onChange}
+        onBlur={onBlur}
         placeholder={placeholder}
         required={required}
         disabled={disabled}

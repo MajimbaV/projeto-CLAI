@@ -241,17 +241,26 @@
   word-break: break-word;
 }
 
-/* Rodapé com botão de edição */
+/* Rodapé com botões de ação */
 .plano-acao-view-rodape {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 12px;
   padding-top: 16px;
   border-top: 1px solid #e5e7eb;
 }
 
-.plano-acao-view-btn-editar {
+.plano-acao-view-rodape:empty {
+  display: none;
+}
+
+.plano-acao-view-btn-editar,
+.plano-acao-view-btn-arquivar,
+.plano-acao-view-btn-ativar {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   padding: 9px 16px;
   border: 1px solid #d1d5db;
@@ -268,6 +277,41 @@
   background-color: #f9fafb;
   border-color: #00523d;
   color: #00523d;
+}
+
+.plano-acao-view-btn-arquivar {
+  color: #dc2626;
+}
+
+.plano-acao-view-btn-arquivar .action-icon {
+  color: #dc2626;
+  font-size: 16px;
+}
+
+.plano-acao-view-btn-arquivar:hover {
+  background-color: #fef2f2;
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+
+.plano-acao-view-btn-arquivar:hover .action-icon {
+  color: #b91c1c;
+}
+
+.plano-acao-view-btn-ativar {
+  background-color: #00523d;
+  border-color: #00523d;
+  color: #ffffff;
+}
+
+.plano-acao-view-btn-ativar .action-icon {
+  color: #ffffff;
+  font-size: 16px;
+}
+
+.plano-acao-view-btn-ativar:hover {
+  background-color: #00402e;
+  border-color: #00402e;
 }
 
 .plano-acao-view-btn-editar img {

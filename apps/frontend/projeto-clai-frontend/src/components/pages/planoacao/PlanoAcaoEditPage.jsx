@@ -1,8 +1,8 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import PlanoAcaoForm from "./PlanoAcaoForm";
-import { useGetTodosAlunos } from "../../../hooks/aluno/useGetTodosAlunos";
-import { useGetPlanoAcaoById } from "../../../hooks/useGetPlanoAcaoById";
-import { useUpdatePlanoAcao } from "../../../hooks/useUpdatePlanoAcao";
+import { useGetAlunoByMatricula } from "../../../hooks/aluno/useGetAlunoByMatricula";
+import { useGetPlanoAcaoById } from "../../../hooks/plano-acao/useGetPlanoAcaoById";
+import { useUpdatePlanoAcao } from "../../../hooks/plano-acao/useUpdatePlanoAcao";
 import { useToast } from "../../../hooks/useToast";
 
 function PlanoAcaoEditPage() {
@@ -26,10 +26,10 @@ function PlanoAcaoEditPage() {
   const planoAtual = planoInicial || planoBuscado;
 
   const {
-    data: alunos = [],
+    data: alunoSelecionado,
     isLoading: isLoadingAlunos,
     error: errorAlunos,
-  } = useGetTodosAlunos();
+  } = useGetAlunoByMatricula(planoAtual?.matricula || matriculaOrigem);
 
   const {
     mutate: updatePlano,
@@ -37,16 +37,23 @@ function PlanoAcaoEditPage() {
     error: errorUpdate,
   } = useUpdatePlanoAcao(id);
 
+  function voltarAoPlanejamento(matriculaRetorno) {
+    if (matriculaRetorno) {
+      navigate(`/planejamento/alunos/${encodeURIComponent(matriculaRetorno)}`, {
+        state: { abaAtiva: "plano-acao" },
+      });
+      return;
+    }
+
+    navigate("/planejamento/alunos");
+  }
+
   function handleSubmit(payload) {
     updatePlano(payload, {
       onSuccess: () => {
         notifySuccess("Plano de Ação atualizado com sucesso!");
         const matriculaRetorno = planoAtual?.matricula || matriculaOrigem;
-        if (matriculaRetorno) {
-          navigate(`/planejamento/alunos/${encodeURIComponent(matriculaRetorno)}`);
-        } else {
-          navigate("/planejamento/alunos");
-        }
+        voltarAoPlanejamento(matriculaRetorno);
       },
       onError: (error) => {
         console.error("Erro ao atualizar Plano de Ação:", error);
@@ -56,11 +63,7 @@ function PlanoAcaoEditPage() {
 
   function handleCancel() {
     const matriculaRetorno = planoAtual?.matricula || matriculaOrigem;
-    if (matriculaRetorno) {
-      navigate(`/planejamento/alunos/${encodeURIComponent(matriculaRetorno)}`);
-    } else {
-      navigate("/planejamento/alunos");
-    }
+    voltarAoPlanejamento(matriculaRetorno);
   }
 
   if (isLoadingPlano) {
@@ -78,7 +81,7 @@ function PlanoAcaoEditPage() {
         <button
           type="button"
           className="plano-acao-btn-cancel"
-          onClick={() => navigate("/planejamento/alunos")}
+          onClick={() => voltarAoPlanejamento(matriculaOrigem)}
           style={{ marginTop: "16px" }}
         >
           Voltar para o planejamento
@@ -91,9 +94,8 @@ function PlanoAcaoEditPage() {
     <PlanoAcaoForm
       mode="edit"
       defaultValues={planoAtual}
-      alunos={alunos}
-      isLoadingAlunos={isLoadingAlunos}
-      isLoading={isLoadingPlano}
+      alunoSelecionado={alunoSelecionado}
+      isLoading={isLoadingPlano || isLoadingAlunos}
       isPending={isUpdating}
       error={errorUpdate || errorAlunos}
       onSubmit={handleSubmit}
