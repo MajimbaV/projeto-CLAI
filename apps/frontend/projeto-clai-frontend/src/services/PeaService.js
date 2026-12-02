@@ -1,9 +1,11 @@
 import api from './api';
 
-export async function getPeas({page = 0, size = 10, sort = 'componenteCurricular,asc ', filters} = {}){
-    for (const key in filters) {
-        if (filters[key] === "" || filters[key] === null || filters[key] === undefined) {
-            delete filters[key];
+export async function getPeas({ page = 0, size = 10, sort = 'componenteCurricular,asc', filters = {} } = {}) {
+    const cleanFilters = {};
+
+    for (const [key, value] of Object.entries(filters || {})) {
+        if (value !== "" && value !== null && value !== undefined) {
+            cleanFilters[key] = value;
         }
     }
 
@@ -12,7 +14,7 @@ export async function getPeas({page = 0, size = 10, sort = 'componenteCurricular
             page,
             size,
             sort,
-            ...filters
+            ...cleanFilters
         }
     });
     return response.data;
@@ -25,6 +27,11 @@ export async function getPeaById(id) {
 
 export async function postPea(data) {
     const response = await api.post('/peas', data);
+    return response.data;
+}
+
+export async function putPea(id, data) {
+    const response = await api.put(`/peas/${id}`, data);
     return response.data;
 }
 
