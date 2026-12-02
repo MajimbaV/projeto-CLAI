@@ -814,7 +814,7 @@ function AlunoPlanejamento({
                                         )}
 
                                         
-                                        {pei.statusAtivo && pea.status === true && !pea.somenteVisualizacao && (
+                                        {pei.statusAtivo && pea.status === true && !pea.somenteVisualizacao && listaRais.length <= 0 && (
                                           <button
                                             type="button"
                                             className="planejamento-botao-principal"
@@ -823,18 +823,9 @@ function AlunoPlanejamento({
                                               identificadorPea == null ||
                                               pea.somenteVisualizacao
                                             }
-                                            onClick={
-                                              !listaRais.some(
-                                                (rai) => rai.statusAtivo === true,
-                                              )
-                                                ? () => {
-                                                    onNovoRai?.(pei, pea, aluno);
-                                                  }
-                                                : () =>
-                                                    showErrorToast(
-                                                      "Este PEA já possui um RAI ativo cadastrado. Desative o atual antes de cadastrar um novo.",
-                                                    )
-                                            }
+                                            onClick={listaRais.length <= 0 ? () => {
+                                              onNovoRai?.(pei, pea, aluno)
+                                            } : () => showErrorToast("Este PEA já possui um RAI cadastrado. Não é possível cadastrar mais de um RAI por PEA.") }
                                           >
                                             <span aria-hidden="true">+</span>
                                             Adicionar RAI
