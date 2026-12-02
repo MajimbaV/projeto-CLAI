@@ -79,11 +79,11 @@ export default function PeiView({ dados, onEdit }) {
   }
 
   const conhecimentosHabilidades =
-    dados.conhecimentosHabilidadesCapacidadesInteressesNecessidades ||
-    dados.conhecimentosHabilidadesInteresses ||
+    dados.conhecimentosHabilidadesInteresses ??
+    dados.conhecimentosHabilidadesCapacidadesInteressesNecessidades ??
     dados.conhecimentosHabilidadesCapacidadesInteresses;
   const propostasAdaptacoes =
-    dados.propostasAdaptacoesCurriculares || dados.propostasAdaptacoes;
+    dados.propostasAdaptacoes ?? dados.propostasAdaptacoesCurriculares;
 
   return (
     <div className="pei-view-container">
