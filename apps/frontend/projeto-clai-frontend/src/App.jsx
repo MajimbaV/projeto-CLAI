@@ -1,7 +1,8 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 
 import MainLayout from "./components/layouts/MainLayout";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
+import UnauthorizedRedirect from "./components/auth/UnauthorizedRedirect";
 
 import HomePage from "./components/pages/home/HomePage";
 import Alunos from "./components/pages/alunolist/Alunos";
@@ -42,7 +43,7 @@ function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/unauthorized" element={<Navigate to="/" replace />} />
+      <Route path="/unauthorized" element={<UnauthorizedRedirect />} />
 
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<MainLayout />}>

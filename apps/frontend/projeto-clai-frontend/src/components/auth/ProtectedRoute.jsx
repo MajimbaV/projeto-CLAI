@@ -14,7 +14,7 @@ export function ProtectedRoute({ allowedRoles, redirectTo = '/unauthorized' }) {
   }
 
   if (allowedRoles?.length > 0 && !hasRole(allowedRoles)) {
-    return <Navigate to={redirectTo} replace />;
+    return <Navigate to={redirectTo} state={{ from: location }} replace />;
   }
 
   return <Outlet />;
