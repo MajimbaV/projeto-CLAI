@@ -34,6 +34,7 @@ import CursoViewPage from "./components/pages/dadosacademicos/CursoViewPage";
 import CreateCursoPage from "./components/pages/cursoform/CreateCursoPage";
 import EditCursoPage from "./components/pages/cursoform/EditCursoPage";
 import LoginPage from "./components/pages/login/LoginPage";
+import NotFoundPage from "./components/pages/notfound/NotFoundPage";
 import GestaoAcessoPage from "./components/pages/usuariolist/GestaoAcessoPage";
 import CreateUsuarioPage from "./components/pages/usuarioform/CreateUsuarioPage";
 
@@ -113,6 +114,8 @@ function App() {
 
         </Route>
       </Route>
+
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }
